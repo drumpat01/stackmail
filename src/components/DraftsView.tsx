@@ -329,7 +329,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
                   <input
                     value={sendAtField}
                     onChange={(e) => setSendAtField(e.target.value)}
-                    placeholder="ISO-8601 UTC (e.g. 2026-12-26T15:00:00Z) or leave blank for immediate"
+                    placeholder="ISO-8601 UTC, or blank to send now"
                   />
                 </div>
               </div>

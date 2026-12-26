@@ -137,7 +137,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
           </div>
         </div>
 
-        <div style={{ padding: "8px 18px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="compose-body" style={{ padding: "8px 18px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
           <div className="form-row">
             <label>FROM</label>
             <select value={inboxId} onChange={(e) => setInboxId(e.target.value)}>
@@ -182,7 +182,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             <input
               value={labelsInput}
               onChange={(e) => setLabelsInput(e.target.value)}
-              placeholder="comma-separated tags (e.g. client, priority)"
+              placeholder="tags, comma-separated"
             />
           </div>
           <div className="form-row">
@@ -190,7 +190,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             <input
               value={sendAt}
               onChange={(e) => setSendAt(e.target.value)}
-              placeholder="Optional ISO-8601 UTC for scheduled draft"
+              placeholder="ISO-8601 UTC, optional"
             />
           </div>
 
@@ -211,7 +211,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             style={{ minHeight: 200, padding: 12, background: "var(--bg-elev)" }}
           />
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+          <div className="compose-footer" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
             <span className="cli-hint">
               {selectedProvider === "gmail"
                 ? `SMTP smtp.gmail.com:465 · FROM ${inboxId}`

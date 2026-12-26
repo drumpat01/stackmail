@@ -2114,12 +2114,31 @@ body,
     text-overflow: unset;
   }
 
+  .phone-reader-active .app-main {
+    min-height: 0;
+  }
+
+  .phone-reader-active .reader-pane {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .phone-back-bar {
+    padding-top: 8px;
+  }
+
   .reply-dock {
-    padding: 8px 12px 10px;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .reply-box textarea {
     min-height: 44px;
+    max-height: 88px;
+  }
+
+  .reply-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
   }
 
   .reply-dock .cli-hint,
@@ -2137,11 +2156,6 @@ body,
 
   .notice-banner {
     font-size: 10px;
-  }
-
-  .reply-actions {
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .reply-as-select {
@@ -2186,6 +2200,7 @@ body,
 
   .infra-page {
     padding: 12px 12px 24px;
+    overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -2210,8 +2225,76 @@ body,
   }
 
   .mono-table {
-    display: block;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .mono-table th,
+  .mono-table td {
+    white-space: nowrap;
+  }
+
+  .bento-card {
     overflow-x: auto;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .infra-page {
+    overflow-x: hidden;
+  }
+
+  .form-row input,
+  .form-row select {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .compose-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .infra-toolbar,
+  .infra-toolbar form,
+  .infra-provision-grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .settings-footer,
+  .compose-footer {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .settings-footer-group,
+  .compose-footer > div {
+    flex-wrap: wrap;
+  }
+
+  .settings-footer .btn,
+  .compose-footer .btn {
+    flex: 1 1 auto;
+  }
+
+  .compose-footer .cli-hint {
+    display: none;
+  }
+
+  .modal-card,
+  .modal-card-wide {
+    overflow: hidden;
+  }
+
+  .modal-card form,
+  .modal-card-wide form {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
   }
 
   .wizard-steps,

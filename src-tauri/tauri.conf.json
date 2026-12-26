@@ -42,7 +42,7 @@
       "minimumSystemVersion": "11.0"
     },
     "iOS": {
-      "minimumSystemVersion": "14.0"
+      "minimumSystemVersion": "15.0"
     }
   },
   "plugins": {

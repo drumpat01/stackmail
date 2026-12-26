@@ -939,8 +939,11 @@ export const App: React.FC = () => {
 
   const scheduledCount = snapshot.drafts.filter((d) => Boolean(d.send_at)).length;
 
+  const phoneReaderActive = isPhone && activeTab === "inbox" && phoneReaderOpen;
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${phoneReaderActive ? "phone-reader-active" : ""}`}>
+      {!phoneReaderActive && (
       <TopBar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -968,8 +971,9 @@ export const App: React.FC = () => {
         demoMode={demoMode}
         isPhone={isPhone}
       />
+      )}
 
-      {demoMode && (
+      {demoMode && !phoneReaderActive && (
         <div className="notice-banner">
           <span>
             DEMO MODE ACTIVE — Showing local sample data. Run the walkthrough to connect AgentMail,
@@ -986,7 +990,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {pendingUpdate && (
+      {pendingUpdate && !phoneReaderActive && (
         <div className="notice-banner" style={{ borderBottomColor: "var(--c-green)" }}>
           <span>
             <strong className="accent-green">UPDATE v{pendingUpdate.version} AVAILABLE</strong>
@@ -1275,7 +1279,7 @@ export const App: React.FC = () => {
         )}
       </div>
 
-      {isPhone && (
+      {isPhone && !phoneReaderActive && (
         <BottomTabBar
           activeTab={activeTab}
           moreOpen={moreOpen}

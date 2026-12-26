@@ -142,7 +142,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               placeholder={
                 config?.has_api_key
                   ? "Leave blank to keep existing key"
-                  : "Paste am_... key (saved with 0600 permissions)"
+                  : "Paste am_... key"
               }
             />
           </div>
@@ -304,7 +304,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="password"
                 value={gmailPass}
                 onChange={(e) => setGmailPass(e.target.value)}
-                placeholder={config?.has_gmail ? "Connected (enter new password to reconnect)" : "xxxx xxxx xxxx xxxx"}
+                placeholder={config?.has_gmail ? "New app password" : "xxxx xxxx xxxx xxxx"}
               />
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
@@ -381,7 +381,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="password"
                 value={protonPass}
                 onChange={(e) => setProtonPass(e.target.value)}
-                placeholder={config?.has_proton ? "Connected (enter new Bridge password to reconnect)" : "Bridge mailbox password"}
+                placeholder={config?.has_proton ? "New Bridge password" : "Bridge mailbox password"}
               />
             </div>
             <div className="form-row">
@@ -461,8 +461,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             LOCAL SQLITE CACHE: {config?.db_path || "~/.local/share/agentmail-local/cache.db"}
           </div>
 
-          <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 8, gap: 8 }}>
-            <div style={{ display: "flex", gap: 6 }}>
+          <div className="settings-footer" style={{ display: "flex", justifyContent: "space-between", paddingTop: 8, gap: 8 }}>
+            <div className="settings-footer-group" style={{ display: "flex", gap: 6 }}>
               <button
                 type="button"
                 className="btn btn-sm"
@@ -477,7 +477,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 RESET WIDTHS
               </button>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="settings-footer-group" style={{ display: "flex", gap: 8 }}>
               <button type="button" className="btn" onClick={onClose}>
                 CANCEL
               </button>
