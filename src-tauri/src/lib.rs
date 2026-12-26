@@ -42,6 +42,7 @@ fn get_config_status() -> PublicConfigStatus {
         font_weight: cfg.font_weight,
         font_size: cfg.font_size,
         font_italic: cfg.font_italic,
+        body_font: cfg.body_font,
         sidebar_width: cfg.sidebar_width,
         thread_list_width: cfg.thread_list_width,
         drafts_queue_width: cfg.drafts_queue_width,
@@ -76,6 +77,7 @@ fn save_app_config(
     font_weight: Option<u16>,
     font_size: Option<u16>,
     font_italic: Option<bool>,
+    body_font: Option<String>,
     sidebar_width: Option<u16>,
     thread_list_width: Option<u16>,
     drafts_queue_width: Option<u16>,
@@ -125,6 +127,11 @@ fn save_app_config(
     }
     if let Some(it) = font_italic {
         cfg.font_italic = it;
+    }
+    if let Some(bf) = body_font {
+        if matches!(bf.as_str(), "openmono-regular" | "inherit" | "sans") {
+            cfg.body_font = bf;
+        }
     }
     if let Some(sw) = sidebar_width {
         cfg.sidebar_width = sw.clamp(160, 480);

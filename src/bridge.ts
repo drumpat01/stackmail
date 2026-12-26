@@ -31,8 +31,9 @@ export async function getConfigStatus(): Promise<PublicConfigStatus> {
       inbox_order: [],
       font_width: "semi-condensed",
       font_weight: 400,
-      font_size: 13,
+      font_size: 14,
       font_italic: false,
+      body_font: "openmono-regular",
       sidebar_width: 240,
       thread_list_width: 340,
       drafts_queue_width: 330,
@@ -67,6 +68,7 @@ export async function saveAppConfig(args: {
   fontWeight?: number;
   fontSize?: number;
   fontItalic?: boolean;
+  bodyFont?: string;
   sidebarWidth?: number;
   threadListWidth?: number;
   draftsQueueWidth?: number;

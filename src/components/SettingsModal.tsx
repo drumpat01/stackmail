@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import type { FontStyleConfig, OpenMonoWidth, PublicConfigStatus } from "../types";
+import type { BodyFontMode, FontStyleConfig, OpenMonoWidth, PublicConfigStatus } from "../types";
 
 interface SettingsModalProps {
   open: boolean;
@@ -209,6 +209,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <option value={500}>500 — Medium</option>
                 <option value={600}>600 — SemiBold</option>
                 <option value={700}>700 — Bold</option>
+              </select>
+            </div>
+
+            <div className="form-row">
+              <label>BODY FONT</label>
+              <select
+                value={fontStyle.bodyFont}
+                onChange={(e) =>
+                  onChangeFontStyle({ ...fontStyle, bodyFont: e.target.value as BodyFontMode })
+                }
+              >
+                <option value="openmono-regular">OpenMono Regular (easier prose reading)</option>
+                <option value="sans">Clean Sans-Serif (Inter / System)</option>
+                <option value="inherit">Match UI Width</option>
               </select>
             </div>
 

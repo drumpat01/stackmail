@@ -24,6 +24,8 @@ pub struct AppConfig {
     pub font_size: u16,
     #[serde(default)]
     pub font_italic: bool,
+    #[serde(default = "default_body_font")]
+    pub body_font: String,
     #[serde(default = "default_sidebar_width")]
     pub sidebar_width: u16,
     #[serde(default = "default_thread_list_width")]
@@ -79,6 +81,7 @@ pub struct PublicConfigStatus {
     pub font_weight: u16,
     pub font_size: u16,
     pub font_italic: bool,
+    pub body_font: String,
     pub sidebar_width: u16,
     pub thread_list_width: u16,
     pub drafts_queue_width: u16,
@@ -124,7 +127,11 @@ fn default_font_weight() -> u16 {
 }
 
 fn default_font_size() -> u16 {
-    13
+    14
+}
+
+fn default_body_font() -> String {
+    "openmono-regular".to_string()
 }
 
 fn default_sidebar_width() -> u16 {
@@ -172,6 +179,7 @@ impl Default for AppConfig {
             font_weight: default_font_weight(),
             font_size: default_font_size(),
             font_italic: false,
+            body_font: default_body_font(),
             sidebar_width: default_sidebar_width(),
             thread_list_width: default_thread_list_width(),
             drafts_queue_width: default_drafts_queue_width(),

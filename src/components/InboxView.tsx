@@ -337,6 +337,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                     title={ibx.inbox_id}
                   >
                     <span className="side-item-label inbox-name">
+                      <span className="inbox-dot" aria-hidden="true" />
                       {ibx.inbox_id}
                       {ibx.provider === "gmail" && <span className="provider-pill">GM</span>}
                       {ibx.provider === "proton" && <span className="provider-pill">PM</span>}
@@ -499,6 +500,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
             );
             const inboxIdx = visibleInboxes.findIndex((i) => i.inbox_id === t.inbox_id);
             const rowColor = inboxIdx >= 0 ? rainbowAccent(inboxIdx) : "blue";
+            const isUnread = (t.labels ?? []).some((l) => l.toLowerCase() === "unread");
             return (
               <button
                 key={t.thread_id}
@@ -506,7 +508,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 onClick={() => onSelectThread(t)}
               >
                 <div className="thread-row-top">
-                  <span className="thread-sender">{sender}</span>
+                  <span className="thread-sender">
+                    {isUnread && <span className="unread-dot" aria-label="Unread" />}
+                    {sender}
+                  </span>
                   <span className="thread-time">{formatTime(t.timestamp || t.updated_at)}</span>
                 </div>
                 <div className="thread-subject">{t.subject || "(no subject)"}</div>
@@ -523,7 +528,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                     {visibleTags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className={`tag tag-upper ${tagColorClass(tag, isSelected)}`}
+                        className={`tag tag-upper ${tagColorClass(tag, false)}`}
                       >
                         [{tag}]
                       </span>

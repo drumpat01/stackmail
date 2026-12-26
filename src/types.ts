@@ -8,11 +8,14 @@ export type OpenMonoWidth =
   | "extra-condensed"
   | "ultra-condensed";
 
+export type BodyFontMode = "openmono-regular" | "inherit" | "sans";
+
 export interface FontStyleConfig {
   width: OpenMonoWidth;
   weight: number;
   size: number;
   italic: boolean;
+  bodyFont: BodyFontMode;
 }
 
 export interface LayoutWidths {
@@ -36,6 +39,7 @@ export interface PublicConfigStatus {
   font_weight: number;
   font_size: number;
   font_italic: boolean;
+  body_font: BodyFontMode;
   sidebar_width: number;
   thread_list_width: number;
   drafts_queue_width: number;

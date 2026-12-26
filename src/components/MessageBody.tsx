@@ -14,7 +14,6 @@ function splitTrailingPunctuation(raw: string): [string, string] {
   let trail = "";
   while (url.length > 0 && /[.,;:!?)]$/.test(url)) {
     const last = url[url.length - 1];
-    // Preserve balanced closing paren (e.g. Wikipedia URLs)
     if (last === ")") {
       const opens = (url.match(/\(/g) || []).length;
       const closes = (url.match(/\)/g) || []).length;
@@ -66,22 +65,56 @@ function renderLinkifiedText(content: string): React.ReactNode {
   return parts;
 }
 
-function sanitizeAndWrapHtml(rawHtml: string, theme: "dark" | "light"): string {
-  // Strip any <script> blocks defensively (iframe also has no allow-scripts)
+function sanitizeAndWrapHtml(rawHtml: string, surface: "dark" | "paper"): string {
   const stripped = rawHtml.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
 
-  // If the email HTML specifies its own light layout/colors, give it a clean crisp paper frame
-  // so dark text on transparent backgrounds is always 100% readable in both themes.
-  const baseCss = `
+  const baseCss =
+    surface === "dark"
+      ? `
     <style>
+      :root { color-scheme: dark; }
       html, body {
         margin: 0;
-        padding: 12px 14px;
-        background: ${theme === "dark" ? "#fafaf7" : "#ffffff"};
+        padding: 14px 16px;
+        background: #141414 !important;
+        color: #eaeae6 !important;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.65;
+        max-width: 78ch;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+      body * {
+        color: #eaeae6 !important;
+        border-color: #2f2f2f !important;
+      }
+      body table, body td, body th, body div, body section, body article, body main {
+        background-color: transparent !important;
+      }
+      h1, h2, h3, h4, strong, b { color: #ffffff !important; }
+      img { max-width: 100% !important; height: auto !important; border-radius: 2px; }
+      table { max-width: 100% !important; }
+      a, a * { color: #5c9bff !important; text-decoration: underline; cursor: pointer; }
+      pre, code {
+        font-family: ui-monospace, Menlo, monospace;
+        background: #1e1e1e !important;
+        padding: 1px 4px;
+        white-space: pre-wrap;
+      }
+    </style>
+  `
+      : `
+    <style>
+      :root { color-scheme: light; }
+      html, body {
+        margin: 0;
+        padding: 14px 16px;
+        background: #ecece7;
         color: #111111;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 13.5px;
-        line-height: 1.55;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.65;
         word-wrap: break-word;
         overflow-wrap: anywhere;
       }
@@ -101,12 +134,19 @@ function sanitizeAndWrapHtml(rawHtml: string, theme: "dark" | "light"): string {
 export const MessageBody: React.FC<MessageBodyProps> = ({ text, html, theme }) => {
   const hasHtml = Boolean(html && html.trim().length > 0);
   const [viewMode, setViewMode] = useState<"html" | "plain">(hasHtml ? "html" : "plain");
+  const [htmlSurface, setHtmlSurface] = useState<"dark" | "paper">(
+    theme === "dark" ? "dark" : "paper"
+  );
   const [frameHeight, setFrameHeight] = useState(220);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
     setViewMode(hasHtml ? "html" : "plain");
   }, [hasHtml, html]);
+
+  useEffect(() => {
+    setHtmlSurface(theme === "dark" ? "dark" : "paper");
+  }, [theme]);
 
   const wireIframe = () => {
     const frame = iframeRef.current;
@@ -118,7 +158,7 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text, html, theme }) =
       const resize = () => {
         const h = Math.max(
           80,
-          Math.min(2400, (doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 200) + 12)
+          Math.min(2400, (doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 200) + 14)
         );
         setFrameHeight(h);
       };
@@ -126,7 +166,6 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text, html, theme }) =
       setTimeout(resize, 150);
       setTimeout(resize, 600);
 
-      // Route all clicked links inside HTML email to host default browser
       doc.addEventListener("click", (ev) => {
         const target = ev.target as HTMLElement | null;
         const anchor = target?.closest("a");
@@ -168,8 +207,16 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text, html, theme }) =
     <div className="message-body-wrap">
       <div className="msg-mode-bar">
         <span style={{ fontSize: 10, color: "var(--fg-dim)", letterSpacing: "0.08em" }}>
-          HTML RENDERED
+          HTML ({htmlSurface === "dark" ? "DARK" : "PAPER"})
         </span>
+        <button
+          type="button"
+          className="btn btn-sm"
+          onClick={() => setHtmlSurface((s) => (s === "dark" ? "paper" : "dark"))}
+          title="Switch between Dark HTML and original Paper HTML"
+        >
+          {htmlSurface === "dark" ? "PAPER HTML" : "DARK HTML"}
+        </button>
         <button
           type="button"
           className="btn btn-sm"
@@ -181,9 +228,12 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text, html, theme }) =
       <iframe
         ref={iframeRef}
         className="html-mail-frame"
-        style={{ height: frameHeight }}
+        style={{
+          height: frameHeight,
+          background: htmlSurface === "dark" ? "#141414" : "#ecece7",
+        }}
         sandbox="allow-same-origin"
-        srcDoc={sanitizeAndWrapHtml(html!, theme)}
+        srcDoc={sanitizeAndWrapHtml(html!, htmlSurface)}
         onLoad={wireIframe}
         title="HTML Email Content"
       />

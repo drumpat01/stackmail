@@ -49,11 +49,20 @@ export const App: React.FC = () => {
   const [fontStyle, setFontStyle] = useState<FontStyleConfig>(() => {
     try {
       const saved = localStorage.getItem("agentmail_font_style");
-      if (saved) return JSON.parse(saved) as FontStyleConfig;
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<FontStyleConfig>;
+        return {
+          width: parsed.width || "semi-condensed",
+          weight: parsed.weight || 400,
+          size: parsed.size || 14,
+          italic: Boolean(parsed.italic),
+          bodyFont: parsed.bodyFont || "openmono-regular",
+        };
+      }
     } catch {
       // fall through
     }
-    return { width: "semi-condensed", weight: 400, size: 13, italic: false };
+    return { width: "semi-condensed", weight: 400, size: 14, italic: false, bodyFont: "openmono-regular" };
   });
   const [layoutWidths, setLayoutWidths] = useState<LayoutWidths>(() => {
     try {
@@ -107,6 +116,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-font-width", fontStyle.width);
+    root.setAttribute("data-body-font", fontStyle.bodyFont || "openmono-regular");
     root.style.setProperty("--font-weight-ui", String(fontStyle.weight));
     root.style.setProperty("--font-size-ui", `${fontStyle.size}px`);
     root.style.setProperty("--font-style-ui", fontStyle.italic ? "italic" : "normal");
@@ -196,8 +206,9 @@ export const App: React.FC = () => {
           setFontStyle({
             width: cfg.font_width,
             weight: cfg.font_weight || 400,
-            size: cfg.font_size || 13,
+            size: cfg.font_size || 14,
             italic: Boolean(cfg.font_italic),
+            bodyFont: cfg.body_font || "openmono-regular",
           });
         }
         setLayoutWidths({
@@ -433,6 +444,7 @@ export const App: React.FC = () => {
         fontWeight: next.weight,
         fontSize: next.size,
         fontItalic: next.italic,
+        bodyFont: next.bodyFont,
       })
       .catch(() => {});
   }, []);
