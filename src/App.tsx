@@ -116,6 +116,7 @@ export const App: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const [phoneReaderOpen, setPhoneReaderOpen] = useState(false);
+  const [phoneDraftEditorOpen, setPhoneDraftEditorOpen] = useState(false);
   const [mailboxesOpen, setMailboxesOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -135,8 +136,14 @@ export const App: React.FC = () => {
       setMailboxesOpen(false);
       setMoreOpen(false);
       setPhoneReaderOpen(false);
+      setPhoneDraftEditorOpen(false);
     }
   }, [isPhone, isTablet]);
+
+  useEffect(() => {
+    if (activeTab !== "inbox") setPhoneReaderOpen(false);
+    if (activeTab !== "drafts") setPhoneDraftEditorOpen(false);
+  }, [activeTab]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -940,10 +947,12 @@ export const App: React.FC = () => {
   const scheduledCount = snapshot.drafts.filter((d) => Boolean(d.send_at)).length;
 
   const phoneReaderActive = isPhone && activeTab === "inbox" && phoneReaderOpen;
+  const phoneDraftEditorActive = isPhone && activeTab === "drafts" && phoneDraftEditorOpen;
+  const phoneFocusActive = phoneReaderActive || phoneDraftEditorActive;
 
   return (
-    <div className={`app-shell ${phoneReaderActive ? "phone-reader-active" : ""}`}>
-      {!phoneReaderActive && (
+    <div className={`app-shell ${phoneFocusActive ? "phone-focus-active" : ""}`}>
+      {!phoneFocusActive && (
       <TopBar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -951,6 +960,7 @@ export const App: React.FC = () => {
           setMoreOpen(false);
           setMailboxesOpen(false);
           setPhoneReaderOpen(false);
+          setPhoneDraftEditorOpen(false);
         }}
         draftCount={snapshot.drafts.length}
         wsStatus={wsStatus}
@@ -973,7 +983,7 @@ export const App: React.FC = () => {
       />
       )}
 
-      {demoMode && !phoneReaderActive && (
+      {demoMode && !phoneFocusActive && (
         <div className="notice-banner">
           <span>
             DEMO MODE ACTIVE — Showing local sample data. Run the walkthrough to connect AgentMail,
@@ -990,7 +1000,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {pendingUpdate && !phoneReaderActive && (
+      {pendingUpdate && !phoneFocusActive && (
         <div className="notice-banner" style={{ borderBottomColor: "var(--c-green)" }}>
           <span>
             <strong className="accent-green">UPDATE v{pendingUpdate.version} AVAILABLE</strong>
@@ -1136,6 +1146,7 @@ export const App: React.FC = () => {
             onResizeQueue={(w, commit) => updateLayoutWidth({ draftsQueueWidth: w }, commit)}
             isPhone={isPhone}
             isTablet={isTablet}
+            onPhoneEditorOpenChange={setPhoneDraftEditorOpen}
           />
         )}
 
@@ -1279,7 +1290,7 @@ export const App: React.FC = () => {
         )}
       </div>
 
-      {isPhone && !phoneReaderActive && (
+      {isPhone && !phoneFocusActive && (
         <BottomTabBar
           activeTab={activeTab}
           moreOpen={moreOpen}
@@ -1289,6 +1300,7 @@ export const App: React.FC = () => {
             setMoreOpen(false);
             setMailboxesOpen(false);
             setPhoneReaderOpen(false);
+            setPhoneDraftEditorOpen(false);
           }}
           onOpenMore={() => setMoreOpen(true)}
         />

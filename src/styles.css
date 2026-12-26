@@ -2114,12 +2114,14 @@ body,
     text-overflow: unset;
   }
 
-  .phone-reader-active .app-main {
+  .phone-focus-active .app-main {
     min-height: 0;
   }
 
-  .phone-reader-active .reader-pane {
+  .phone-focus-active .reader-pane,
+  .phone-focus-active .draft-workspace {
     padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .phone-back-bar {

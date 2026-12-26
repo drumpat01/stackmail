@@ -17,6 +17,7 @@ interface DraftsViewProps {
   onResizeQueue: (width: number, commit: boolean) => void;
   isPhone?: boolean;
   isTablet?: boolean;
+  onPhoneEditorOpenChange?: (open: boolean) => void;
 }
 
 export const DraftsView: React.FC<DraftsViewProps> = ({
@@ -30,11 +31,17 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
   onResizeQueue,
   isPhone = false,
   isTablet = false,
+  onPhoneEditorOpenChange,
 }) => {
   const compact = isPhone || isTablet;
   const [filter, setFilter] = useState<"all" | "pending" | "scheduled">("all");
   const [selectedId, setSelectedId] = useState<string | null>(drafts[0]?.draft_id ?? null);
   const [phoneEditorOpen, setPhoneEditorOpen] = useState(false);
+
+  const setEditorOpen = (open: boolean) => {
+    setPhoneEditorOpen(open);
+    onPhoneEditorOpenChange?.(open);
+  };
   const [toField, setToField] = useState("");
   const [subjectField, setSubjectField] = useState("");
   const [textField, setTextField] = useState("");
@@ -120,7 +127,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
     try {
       await handleSaveChanges();
       await onApproveSend(activeDraft);
-      if (isPhone) setPhoneEditorOpen(false);
+      if (isPhone) setEditorOpen(false);
     } finally {
       setBusy(false);
     }
@@ -195,7 +202,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
                   className={`draft-card ${isSelected ? "selected" : ""}`}
                   onClick={() => {
                     setSelectedId(d.draft_id);
-                    if (isPhone) setPhoneEditorOpen(true);
+                    if (isPhone) setEditorOpen(true);
                   }}
                 >
                   <div style={{ fontSize: 11, opacity: 0.78 }}>
@@ -238,7 +245,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
       <main className="draft-workspace dot-grid">
         {isPhone && (
           <div className="phone-back-bar">
-            <button type="button" className="btn btn-sm" onClick={() => setPhoneEditorOpen(false)}>
+            <button type="button" className="btn btn-sm" onClick={() => setEditorOpen(false)}>
               <ChevronLeft size={18} strokeWidth={1.75} />
               BACK
             </button>
@@ -369,7 +376,11 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
                   <button
                     className="btn btn-c-red"
                     disabled={busy}
-                    onClick={() => void onRejectDraft(activeDraft)}
+                    onClick={() => {
+                      void onRejectDraft(activeDraft).then(() => {
+                        if (isPhone) setEditorOpen(false);
+                      });
+                    }}
                   >
                     REJECT
                   </button>
