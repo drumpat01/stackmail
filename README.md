@@ -53,16 +53,18 @@ npm install
 ```
 This compiles an optimized standalone release binary, installs it to `~/.local/bin/agentmail-local`, and refreshes your desktop launcher cache.
 
-### Install on Intel Mac (macOS x86_64)
-Download the latest Intel Mac `.dmg` from [GitHub Releases](https://github.com/drumpat01/stackmail/releases), drag **StackMail.app** into **Applications**, and clear the unsigned quarantine flag once:
+### Install on Windows & Mac (Auto-Updating)
+Download the latest installer from [GitHub Releases](https://github.com/drumpat01/stackmail/releases):
+- **Windows (x64):** Run the `.exe` or `.msi` installer (first launch: **More info → Run anyway**).
+- **Intel Mac (`x64`) / Apple Silicon Mac (`aarch64`):** Open the `.dmg`, drag **StackMail.app** into **Applications**, and run `xattr -cr /Applications/StackMail.app` once.
+
+Once installed, StackMail automatically checks GitHub Releases on startup and shows a 1-click **UPDATE & RESTART** banner whenever a new version ships.
+
+### Cutting a New Cross-Platform Release
 ```bash
-xattr -cr /Applications/StackMail.app
+./release.sh 0.1.1
 ```
-To build locally on an Intel Mac:
-```bash
-npm install
-npx tauri build --target x86_64-apple-darwin --bundles dmg,app
-```
+Bumps versions, runs tests, pushes tag `v0.1.1`, and triggers GitHub Actions to build and sign **Windows x64**, **Intel Mac**, **Apple Silicon Mac**, and **Linux x64** plus `latest.json` automatically.
 
 ## Keyboard Shortcuts
 

@@ -20,32 +20,63 @@ pub fn detect_cli_binary(preferred: &str) -> Option<String> {
     }
 
     let home = dirs::home_dir().unwrap_or_default();
-    let candidates: Vec<PathBuf> = vec![
-        PathBuf::from("agentmail"),
-        home.join(".local/bin/agentmail"),
-        home.join(".local/share/mise/shims/agentmail"),
-        home.join(".cargo/bin/agentmail"),
-        PathBuf::from("/usr/local/bin/agentmail"),
-        PathBuf::from("/opt/homebrew/bin/agentmail"),
-        PathBuf::from("/usr/bin/agentmail"),
-    ];
 
-    for c in candidates {
-        if c == PathBuf::from("agentmail") {
-            if let Ok(out) = Command::new("which").arg("agentmail").output() {
-                if out.status.success() {
-                    let found = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                    if !found.is_empty() {
-                        return Some(found);
-                    }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(out) = Command::new("where").arg("agentmail").output() {
+            if out.status.success() {
+                if let Some(first) = String::from_utf8_lossy(&out.stdout)
+                    .lines()
+                    .map(|l| l.trim())
+                    .find(|l| !l.is_empty())
+                {
+                    return Some(first.to_string());
                 }
             }
-        } else if c.exists() {
-            return Some(c.to_string_lossy().to_string());
         }
+        let win_candidates = vec![
+            dirs::data_dir()
+                .unwrap_or_default()
+                .join("npm/agentmail.cmd"),
+            home.join(".cargo/bin/agentmail.exe"),
+        ];
+        for c in win_candidates {
+            if c.exists() {
+                return Some(c.to_string_lossy().to_string());
+            }
+        }
+        return None;
     }
 
-    None
+    #[cfg(not(target_os = "windows"))]
+    {
+        let candidates: Vec<PathBuf> = vec![
+            PathBuf::from("agentmail"),
+            home.join(".local/bin/agentmail"),
+            home.join(".local/share/mise/shims/agentmail"),
+            home.join(".cargo/bin/agentmail"),
+            PathBuf::from("/usr/local/bin/agentmail"),
+            PathBuf::from("/opt/homebrew/bin/agentmail"),
+            PathBuf::from("/usr/bin/agentmail"),
+        ];
+
+        for c in candidates {
+            if c == PathBuf::from("agentmail") {
+                if let Ok(out) = Command::new("which").arg("agentmail").output() {
+                    if out.status.success() {
+                        let found = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                        if !found.is_empty() {
+                            return Some(found);
+                        }
+                    }
+                }
+            } else if c.exists() {
+                return Some(c.to_string_lossy().to_string());
+            }
+        }
+
+        None
+    }
 }
 
 fn split_args(input: &str) -> Result<Vec<String>, String> {

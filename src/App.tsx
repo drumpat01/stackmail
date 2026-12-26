@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { check as checkAppUpdate, type Update } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 import * as bridge from "./bridge";
 import { DEMO_SNAPSHOT } from "./demoData";
 import type {
@@ -100,6 +102,9 @@ export const App: React.FC = () => {
   });
   const [syncing, setSyncing] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
+  const [updatingApp, setUpdatingApp] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState("");
 
   const [cliOpen, setCliOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -280,6 +285,58 @@ export const App: React.FC = () => {
       unlistenTraySync?.();
     };
   }, [performSync]);
+
+  const runUpdateCheck = useCallback(
+    async (manual: boolean) => {
+      if (!bridge.isTauriRuntime()) return;
+      try {
+        const update = await checkAppUpdate();
+        if (update?.available) {
+          setPendingUpdate(update);
+        } else if (manual) {
+          showNotice("STACKMAIL IS UP TO DATE");
+        }
+      } catch (err) {
+        if (manual) showNotice(`UPDATE CHECK FAILED: ${String(err)}`);
+      }
+    },
+    [showNotice]
+  );
+
+  const installPendingUpdate = useCallback(async () => {
+    if (!pendingUpdate || updatingApp) return;
+    setUpdatingApp(true);
+    setUpdateProgress("DOWNLOADING...");
+    try {
+      let downloaded = 0;
+      let total = 0;
+      await pendingUpdate.downloadAndInstall((ev) => {
+        if (ev.event === "Started") {
+          total = ev.data.contentLength || 0;
+        } else if (ev.event === "Progress") {
+          downloaded += ev.data.chunkLength;
+          if (total > 0) {
+            const pct = Math.min(100, Math.round((downloaded / total) * 100));
+            setUpdateProgress(`DOWNLOADING ${pct}%`);
+          }
+        } else if (ev.event === "Finished") {
+          setUpdateProgress("INSTALLING...");
+        }
+      });
+      await relaunch();
+    } catch (err) {
+      setUpdatingApp(false);
+      setUpdateProgress("");
+      showNotice(`UPDATE FAILED: ${String(err)}`);
+    }
+  }, [pendingUpdate, updatingApp, showNotice]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void runUpdateCheck(false);
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [runUpdateCheck]);
 
   // Background 30s polling for new Gmail / Proton Mail messages (strictly UID > cutoff)
   useEffect(() => {
@@ -839,13 +896,19 @@ export const App: React.FC = () => {
         },
       },
       {
+        id: "check-updates",
+        label: "Check for StackMail Updates",
+        shortcut: "U",
+        run: () => void runUpdateCheck(true),
+      },
+      {
         id: "settings",
         label: "Configure AgentMail API Key, OpenMono & Layout",
         shortcut: ",",
         run: () => setSettingsOpen(true),
       },
     ],
-    [performSync, theme, fontStyle, updateFontStyle]
+    [performSync, theme, fontStyle, updateFontStyle, runUpdateCheck]
   );
 
   const scheduledCount = snapshot.drafts.filter((d) => Boolean(d.send_at)).length;
@@ -887,6 +950,29 @@ export const App: React.FC = () => {
             <button className="btn btn-sm" onClick={() => setSettingsOpen(true)}>
               CFG
             </button>
+          </div>
+        </div>
+      )}
+
+      {pendingUpdate && (
+        <div className="notice-banner" style={{ borderBottomColor: "var(--c-green)" }}>
+          <span>
+            <strong className="accent-green">UPDATE v{pendingUpdate.version} AVAILABLE</strong>
+            {updateProgress ? ` — ${updateProgress}` : " — Click to download, verify signature, and restart."}
+          </span>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button
+              className="btn btn-green btn-sm"
+              disabled={updatingApp}
+              onClick={() => void installPendingUpdate()}
+            >
+              {updatingApp ? updateProgress || "UPDATING..." : "UPDATE & RESTART"}
+            </button>
+            {!updatingApp && (
+              <button className="btn btn-sm" onClick={() => setPendingUpdate(null)}>
+                LATER
+              </button>
+            )}
           </div>
         </div>
       )}
