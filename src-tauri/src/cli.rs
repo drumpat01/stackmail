@@ -19,15 +19,14 @@ pub fn detect_cli_binary(preferred: &str) -> Option<String> {
         return Some(preferred.trim().to_string());
     }
 
+    let home = dirs::home_dir().unwrap_or_default();
     let candidates: Vec<PathBuf> = vec![
         PathBuf::from("agentmail"),
-        dirs::home_dir()
-            .unwrap_or_default()
-            .join(".local/bin/agentmail"),
-        dirs::home_dir()
-            .unwrap_or_default()
-            .join(".cargo/bin/agentmail"),
+        home.join(".local/bin/agentmail"),
+        home.join(".local/share/mise/shims/agentmail"),
+        home.join(".cargo/bin/agentmail"),
         PathBuf::from("/usr/local/bin/agentmail"),
+        PathBuf::from("/opt/homebrew/bin/agentmail"),
         PathBuf::from("/usr/bin/agentmail"),
     ];
 

@@ -597,10 +597,19 @@ fn open_external_url(url: String) -> Result<(), String> {
     {
         return Err(format!("Blocked unsupported URL scheme: {}", trimmed));
     }
-    std::process::Command::new("xdg-open")
-        .arg(trimmed)
-        .spawn()
-        .map_err(|e| format!("Failed to launch browser for URL: {}", e))?;
+
+    #[cfg(target_os = "macos")]
+    let spawn_res = std::process::Command::new("open").arg(trimmed).spawn();
+
+    #[cfg(target_os = "windows")]
+    let spawn_res = std::process::Command::new("cmd")
+        .args(["/C", "start", "", trimmed])
+        .spawn();
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let spawn_res = std::process::Command::new("xdg-open").arg(trimmed).spawn();
+
+    spawn_res.map_err(|e| format!("Failed to launch browser for URL: {}", e))?;
     Ok(())
 }
 
@@ -771,6 +780,17 @@ pub fn run() {
             connect_websocket,
             disconnect_websocket,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running AGENTMAIL // LOCAL");
+        .build(tauri::generate_context!())
+        .expect("error while building StackMail")
+        .run(|app_handle, event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen {
+                has_visible_windows: false,
+                ..
+            } = event
+            {
+                show_and_focus_main(app_handle);
+            }
+            let _ = (app_handle, event);
+        });
 }

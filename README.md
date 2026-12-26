@@ -53,6 +53,17 @@ npm install
 ```
 This compiles an optimized standalone release binary, installs it to `~/.local/bin/agentmail-local`, and refreshes your desktop launcher cache.
 
+### Install on Intel Mac (macOS x86_64)
+Download the latest Intel Mac `.dmg` from [GitHub Releases](https://github.com/drumpat01/stackmail/releases), drag **StackMail.app** into **Applications**, and clear the unsigned quarantine flag once:
+```bash
+xattr -cr /Applications/StackMail.app
+```
+To build locally on an Intel Mac:
+```bash
+npm install
+npx tauri build --target x86_64-apple-darwin --bundles dmg,app
+```
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
