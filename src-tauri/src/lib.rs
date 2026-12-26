@@ -12,9 +12,16 @@ use db::{CachedSnapshot, LocalDb, SmartLabelRule};
 use gmail::{ExternalConnectResult, ExternalSyncResult};
 use serde_json::{json, Value};
 use std::sync::Arc;
+use tauri::{AppHandle, Emitter, State};
+#[cfg(desktop)]
+use tauri::Manager;
+#[cfg(desktop)]
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+#[cfg(desktop)]
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+#[cfg(desktop)]
+use tauri::WindowEvent;
+use tauri_plugin_opener::OpenerExt;
 use ws::WsManager;
 
 pub struct AppState {
@@ -626,7 +633,7 @@ async fn send_proton_message(
 }
 
 #[tauri::command]
-fn open_external_url(url: String) -> Result<(), String> {
+fn open_external_url(app: AppHandle, url: String) -> Result<(), String> {
     let trimmed = url.trim();
     if !(trimmed.starts_with("https://")
         || trimmed.starts_with("http://")
@@ -635,18 +642,9 @@ fn open_external_url(url: String) -> Result<(), String> {
         return Err(format!("Blocked unsupported URL scheme: {}", trimmed));
     }
 
-    #[cfg(target_os = "macos")]
-    let spawn_res = std::process::Command::new("open").arg(trimmed).spawn();
-
-    #[cfg(target_os = "windows")]
-    let spawn_res = std::process::Command::new("cmd")
-        .args(["/C", "start", "", trimmed])
-        .spawn();
-
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let spawn_res = std::process::Command::new("xdg-open").arg(trimmed).spawn();
-
-    spawn_res.map_err(|e| format!("Failed to launch browser for URL: {}", e))?;
+    app.opener()
+        .open_url(trimmed, None::<&str>)
+        .map_err(|e| format!("Failed to launch browser for URL: {}", e))?;
     Ok(())
 }
 
@@ -695,6 +693,7 @@ async fn disconnect_websocket(app: AppHandle, state: State<'_, AppState>) -> Res
     Ok(json!({ "ok": true }))
 }
 
+#[cfg(desktop)]
 fn show_and_focus_main(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.unminimize();
@@ -703,6 +702,7 @@ fn show_and_focus_main(app: &AppHandle) {
     }
 }
 
+#[cfg(desktop)]
 fn toggle_main_window(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let visible = win.is_visible().unwrap_or(false);
@@ -725,59 +725,83 @@ pub fn run() {
         ws: WsManager::new(),
     };
 
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_and_focus_main(app);
-        }))
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
+    #[cfg(desktop)]
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    #[cfg(mobile)]
+    let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+
+    #[cfg(desktop)]
+    {
+        builder = builder
+            .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+                show_and_focus_main(app);
+            }))
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_process::init());
+    }
+
+    builder
         .manage(app_state)
         .setup(|app| {
-            let show_item = MenuItem::with_id(app, "show", "Open StackMail", true, None::<&str>)?;
-            let toggle_item = MenuItem::with_id(app, "toggle", "Show / Hide Window", true, None::<&str>)?;
-            let sync_item = MenuItem::with_id(app, "sync", "Sync Mail Now", true, None::<&str>)?;
-            let sep = PredefinedMenuItem::separator(app)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit StackMail", true, None::<&str>)?;
+            #[cfg(desktop)]
+            {
+                let show_item = MenuItem::with_id(app, "show", "Open StackMail", true, None::<&str>)?;
+                let toggle_item =
+                    MenuItem::with_id(app, "toggle", "Show / Hide Window", true, None::<&str>)?;
+                let sync_item = MenuItem::with_id(app, "sync", "Sync Mail Now", true, None::<&str>)?;
+                let sep = PredefinedMenuItem::separator(app)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Quit StackMail", true, None::<&str>)?;
 
-            let menu = Menu::with_items(app, &[&show_item, &toggle_item, &sync_item, &sep, &quit_item])?;
+                let menu =
+                    Menu::with_items(app, &[&show_item, &toggle_item, &sync_item, &sep, &quit_item])?;
 
-            let mut tray_builder = TrayIconBuilder::with_id("agentmail-tray")
-                .tooltip("StackMail")
-                .menu(&menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id.as_ref() {
-                    "show" => show_and_focus_main(app),
-                    "toggle" => toggle_main_window(app),
-                    "sync" => {
-                        let _ = app.emit("agentmail:tray-sync", json!({}));
-                    }
-                    "quit" => {
-                        app.exit(0);
-                    }
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        toggle_main_window(tray.app_handle());
-                    }
-                });
+                let mut tray_builder = TrayIconBuilder::with_id("agentmail-tray")
+                    .tooltip("StackMail")
+                    .menu(&menu)
+                    .show_menu_on_left_click(false)
+                    .on_menu_event(|app, event| match event.id.as_ref() {
+                        "show" => show_and_focus_main(app),
+                        "toggle" => toggle_main_window(app),
+                        "sync" => {
+                            let _ = app.emit("agentmail:tray-sync", json!({}));
+                        }
+                        "quit" => {
+                            app.exit(0);
+                        }
+                        _ => {}
+                    })
+                    .on_tray_icon_event(|tray, event| {
+                        if let TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } = event
+                        {
+                            toggle_main_window(tray.app_handle());
+                        }
+                    });
 
-            if let Some(icon) = app.default_window_icon() {
-                tray_builder = tray_builder.icon(icon.clone());
+                if let Some(icon) = app.default_window_icon() {
+                    tray_builder = tray_builder.icon(icon.clone());
+                }
+
+                let _tray = tray_builder.build(app)?;
             }
-
-            let _tray = tray_builder.build(app)?;
+            #[cfg(mobile)]
+            {
+                let _ = app;
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
+            #[cfg(desktop)]
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.hide();
+            }
+            #[cfg(mobile)]
+            {
+                let _ = (window, event);
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -823,7 +847,7 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building StackMail")
         .run(|app_handle, event| {
-            #[cfg(target_os = "macos")]
+            #[cfg(all(desktop, target_os = "macos"))]
             if let tauri::RunEvent::Reopen {
                 has_visible_windows: false,
                 ..

@@ -27,8 +27,13 @@ import { CommandPalette, type PaletteCommand } from "./components/CommandPalette
 import { ComposeModal } from "./components/ComposeModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { MailboxWalkthroughModal } from "./components/MailboxWalkthroughModal";
+import { BottomTabBar } from "./components/BottomTabBar";
+import { MoreSheet } from "./components/MoreSheet";
+import { useViewport } from "./useViewport";
+import { isIosRuntime } from "./platform";
 
 export const App: React.FC = () => {
+  const { isPhone, isTablet } = useViewport();
   const [config, setConfig] = useState<PublicConfigStatus | null>(null);
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [activeTab, setActiveTab] = useState<MainTab>("inbox");
@@ -111,12 +116,35 @@ export const App: React.FC = () => {
   const [composeOpen, setComposeOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const [phoneReaderOpen, setPhoneReaderOpen] = useState(false);
+  const [phoneDraftEditorOpen, setPhoneDraftEditorOpen] = useState(false);
+  const [mailboxesOpen, setMailboxesOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    const kind = isPhone ? "phone" : isTablet ? "tablet" : "desktop";
+    document.documentElement.setAttribute("data-viewport", kind);
+  }, [isPhone, isTablet]);
+
+  useEffect(() => {
+    if (!isPhone && !isTablet) {
+      setMailboxesOpen(false);
+      setMoreOpen(false);
+      setPhoneReaderOpen(false);
+      setPhoneDraftEditorOpen(false);
+    }
+  }, [isPhone, isTablet]);
+
+  useEffect(() => {
+    if (activeTab !== "inbox") setPhoneReaderOpen(false);
+    if (activeTab !== "drafts") setPhoneDraftEditorOpen(false);
+  }, [activeTab]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -150,7 +178,7 @@ export const App: React.FC = () => {
           showNotice(`GMAIL SYNC ERROR: ${String(err)}`);
         }
       }
-      if (cfg.has_proton) {
+      if (cfg.has_proton && !isIosRuntime()) {
         try {
           const pRes = await bridge.syncProton();
           protonNew = pRes.fetched_count;
@@ -289,6 +317,7 @@ export const App: React.FC = () => {
   const runUpdateCheck = useCallback(
     async (manual: boolean) => {
       if (!bridge.isTauriRuntime()) return;
+      if (isIosRuntime()) return;
       try {
         const update = await checkAppUpdate();
         if (update?.available) {
@@ -351,7 +380,7 @@ export const App: React.FC = () => {
           // silent background retry
         }
       }
-      if (config.has_proton) {
+      if (config.has_proton && !isIosRuntime()) {
         try {
           const r = await bridge.syncProton();
           if (r.fetched_count > 0) anyNew = true;
@@ -383,7 +412,7 @@ export const App: React.FC = () => {
       }
       if (e.ctrlKey && e.key === "`") {
         e.preventDefault();
-        setCliOpen((v) => !v);
+        if (!isIosRuntime()) setCliOpen((v) => !v);
         return;
       }
       if (e.key === "Escape") {
@@ -391,6 +420,9 @@ export const App: React.FC = () => {
         setComposeOpen(false);
         setSettingsOpen(false);
         setWalkthroughOpen(false);
+        setMailboxesOpen(false);
+        setMoreOpen(false);
+        setCliOpen(false);
         return;
       }
       if (typing) return;
@@ -830,12 +862,14 @@ export const App: React.FC = () => {
       }));
       setActiveThreadDetail(null);
       setSelectedThreadId(null);
+      setPhoneReaderOpen(false);
       showNotice(`DELETED ${thread.thread_id}`);
       return;
     }
     await bridge.deleteThread(thread.inbox_id, thread.thread_id);
     setActiveThreadDetail(null);
     setSelectedThreadId(null);
+    setPhoneReaderOpen(false);
     await performSync();
   };
 
@@ -844,7 +878,9 @@ export const App: React.FC = () => {
       { id: "compose", label: "Compose New Email", shortcut: "C", run: () => setComposeOpen(true) },
       {
         id: "add-mailbox",
-        label: "Add Mailbox Walkthrough (AgentMail / Gmail / Proton)",
+        label: isIosRuntime()
+          ? "Add Mailbox Walkthrough (AgentMail / Gmail)"
+          : "Add Mailbox Walkthrough (AgentMail / Gmail / Proton)",
         shortcut: "N M",
         run: () => setWalkthroughOpen(true),
       },
@@ -861,12 +897,16 @@ export const App: React.FC = () => {
         shortcut: "3",
         run: () => setActiveTab("infrastructure"),
       },
-      {
-        id: "cli",
-        label: "Toggle agentmail-cli & WebSocket Drawer",
-        shortcut: "CTRL `",
-        run: () => setCliOpen((v) => !v),
-      },
+      ...(isIosRuntime()
+        ? []
+        : [
+            {
+              id: "cli",
+              label: "Toggle agentmail-cli & WebSocket Drawer",
+              shortcut: "CTRL `",
+              run: () => setCliOpen((v) => !v),
+            },
+          ]),
       {
         id: "sync",
         label: "Sync All Inboxes, Threads & Drafts",
@@ -895,12 +935,16 @@ export const App: React.FC = () => {
           updateFontStyle({ ...fontStyle, width: next });
         },
       },
-      {
-        id: "check-updates",
-        label: "Check for StackMail Updates",
-        shortcut: "U",
-        run: () => void runUpdateCheck(true),
-      },
+      ...(isIosRuntime()
+        ? []
+        : [
+            {
+              id: "check-updates",
+              label: "Check for StackMail Updates",
+              shortcut: "U",
+              run: () => void runUpdateCheck(true),
+            },
+          ]),
       {
         id: "settings",
         label: "Configure AgentMail API Key, OpenMono & Layout",
@@ -913,11 +957,22 @@ export const App: React.FC = () => {
 
   const scheduledCount = snapshot.drafts.filter((d) => Boolean(d.send_at)).length;
 
+  const phoneReaderActive = isPhone && activeTab === "inbox" && phoneReaderOpen;
+  const phoneDraftEditorActive = isPhone && activeTab === "drafts" && phoneDraftEditorOpen;
+  const phoneFocusActive = phoneReaderActive || phoneDraftEditorActive;
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${phoneFocusActive ? "phone-focus-active" : ""}`}>
+      {!phoneFocusActive && (
       <TopBar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          setMoreOpen(false);
+          setMailboxesOpen(false);
+          setPhoneReaderOpen(false);
+          setPhoneDraftEditorOpen(false);
+        }}
         draftCount={snapshot.drafts.length}
         wsStatus={wsStatus}
         searchQuery={searchQuery}
@@ -935,13 +990,16 @@ export const App: React.FC = () => {
         onSync={() => void performSync()}
         syncing={syncing}
         demoMode={demoMode}
+        isPhone={isPhone}
+        showCli={!isIosRuntime()}
       />
+      )}
 
-      {demoMode && (
+      {demoMode && !phoneFocusActive && (
         <div className="notice-banner">
           <span>
-            DEMO MODE ACTIVE — Showing local sample data. Run the walkthrough to connect AgentMail,
-            Gmail, or Proton Mail.
+            DEMO MODE ACTIVE — Showing local sample data. Run the walkthrough to connect AgentMail
+            {isIosRuntime() ? " or Gmail." : ", Gmail, or Proton Mail."}
           </span>
           <div style={{ display: "flex", gap: 6 }}>
             <button className="btn btn-green btn-sm" onClick={() => setWalkthroughOpen(true)}>
@@ -954,7 +1012,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {pendingUpdate && (
+      {pendingUpdate && !phoneFocusActive && (
         <div className="notice-banner" style={{ borderBottomColor: "var(--c-green)" }}>
           <span>
             <strong className="accent-green">UPDATE v{pendingUpdate.version} AVAILABLE</strong>
@@ -1024,6 +1082,14 @@ export const App: React.FC = () => {
             onResizeThreadList={(w, commit) => updateLayoutWidth({ threadListWidth: w }, commit)}
             previewLines={previewLines}
             onChangePreviewLines={updatePreviewLines}
+            isPhone={isPhone}
+            isTablet={isTablet}
+            readerOpen={phoneReaderOpen}
+            onOpenReader={() => setPhoneReaderOpen(true)}
+            onBackFromReader={() => setPhoneReaderOpen(false)}
+            mailboxesOpen={mailboxesOpen}
+            onOpenMailboxes={() => setMailboxesOpen(true)}
+            onCloseMailboxes={() => setMailboxesOpen(false)}
           />
         )}
 
@@ -1090,6 +1156,9 @@ export const App: React.FC = () => {
             onCreateNewDraft={() => setComposeOpen(true)}
             queueWidth={layoutWidths.draftsQueueWidth}
             onResizeQueue={(w, commit) => updateLayoutWidth({ draftsQueueWidth: w }, commit)}
+            isPhone={isPhone}
+            isTablet={isTablet}
+            onPhoneEditorOpenChange={setPhoneDraftEditorOpen}
           />
         )}
 
@@ -1215,7 +1284,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {cliOpen && (
+        {cliOpen && !isIosRuntime() && (
           <CliDrawer
             cliDetected={config?.cli_detected ?? null}
             wsStatus={wsStatus}
@@ -1228,9 +1297,41 @@ export const App: React.FC = () => {
             onClose={() => setCliOpen(false)}
             height={layoutWidths.cliHeight}
             onResizeHeight={(h, commit) => updateLayoutWidth({ cliHeight: h }, commit)}
+            isPhone={isPhone}
           />
         )}
       </div>
+
+      {isPhone && !phoneFocusActive && (
+        <BottomTabBar
+          activeTab={activeTab}
+          moreOpen={moreOpen}
+          draftCount={snapshot.drafts.length}
+          onSelectTab={(tab) => {
+            setActiveTab(tab);
+            setMoreOpen(false);
+            setMailboxesOpen(false);
+            setPhoneReaderOpen(false);
+            setPhoneDraftEditorOpen(false);
+          }}
+          onOpenMore={() => setMoreOpen(true)}
+        />
+      )}
+
+      <MoreSheet
+        open={moreOpen}
+        theme={theme}
+        fontWidth={fontStyle.width}
+        cliOpen={cliOpen}
+        onClose={() => setMoreOpen(false)}
+        onToggleTheme={() => void handleToggleTheme()}
+        onChangeFontWidth={(w) => updateFontStyle({ ...fontStyle, width: w })}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenWalkthrough={() => setWalkthroughOpen(true)}
+        onToggleCli={() => setCliOpen((v) => !v)}
+        onOpenPalette={() => setPaletteOpen(true)}
+        showCli={!isIosRuntime()}
+      />
 
       <CommandPalette
         open={paletteOpen}

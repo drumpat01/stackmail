@@ -10,6 +10,7 @@ interface CliDrawerProps {
   onClose: () => void;
   height: number;
   onResizeHeight: (height: number, commit: boolean) => void;
+  isPhone?: boolean;
 }
 
 interface HistoryEntry {
@@ -30,6 +31,7 @@ export const CliDrawer: React.FC<CliDrawerProps> = ({
   onClose,
   height,
   onResizeHeight,
+  isPhone = false,
 }) => {
   const [input, setInput] = useState("inboxes list");
   const [running, setRunning] = useState(false);
@@ -97,13 +99,15 @@ export const CliDrawer: React.FC<CliDrawerProps> = ({
   const latestEvent = events[selectedEventIdx] ?? events[0] ?? null;
 
   return (
-    <section className="cli-drawer" style={{ height }}>
+    <section className={`cli-drawer ${isPhone ? "cli-drawer-phone" : ""}`} style={isPhone ? undefined : { height }}>
+      {!isPhone && (
       <div
         className={`row-resizer ${resizing ? "resizing" : ""}`}
         title="Drag to resize CLI drawer (double-click to reset)"
         onPointerDown={startResize}
         onDoubleClick={() => onResizeHeight(290, true)}
       />
+      )}
       <div className="drawer-bar">
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
           <span className="accent-blue">[ CLI TERMINAL ]</span>

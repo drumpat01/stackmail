@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, Menu } from "lucide-react";
 import { labelAccent, rainbowAccent, tagColorClass } from "../labelColors";
 import { MessageBody } from "./MessageBody";
 import type {
@@ -46,6 +47,14 @@ interface InboxViewProps {
   onResizeThreadList: (width: number, commit: boolean) => void;
   previewLines: number;
   onChangePreviewLines: (lines: number) => void;
+  isPhone?: boolean;
+  isTablet?: boolean;
+  readerOpen?: boolean;
+  onOpenReader?: () => void;
+  onBackFromReader?: () => void;
+  mailboxesOpen?: boolean;
+  onOpenMailboxes?: () => void;
+  onCloseMailboxes?: () => void;
 }
 
 function formatTime(ts?: string): string {
@@ -98,7 +107,16 @@ export const InboxView: React.FC<InboxViewProps> = ({
   onResizeThreadList,
   previewLines,
   onChangePreviewLines,
+  isPhone = false,
+  isTablet = false,
+  readerOpen = false,
+  onOpenReader,
+  onBackFromReader,
+  mailboxesOpen = false,
+  onOpenMailboxes,
+  onCloseMailboxes,
 }) => {
+  const compact = isPhone || isTablet;
   const [replyText, setReplyText] = useState("");
   const [replyAs, setReplyAs] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
@@ -262,15 +280,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
     setNewLabelInput("");
   };
 
-  return (
-    <div
-      className="inbox-grid"
-      style={{
-        gridTemplateColumns: `${sidebarWidth}px 5px ${threadListWidth}px 5px minmax(300px, 1fr)`,
-      }}
-    >
-      {/* Left Rail */}
-      <aside className="sidebar">
+  const closeMailboxes = () => onCloseMailboxes?.();
+
+  const sidebarInner = (
+    <>
         {pods.length > 1 && (
           <div>
             <div className="side-section-title">
@@ -283,6 +296,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 onClick={() => {
                   onSelectPod("all");
                   onSelectInbox("all");
+                  closeMailboxes();
                 }}
               >
                 <span className="side-item-label">ALL PODS ({inboxes.length})</span>
@@ -294,6 +308,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                   onClick={() => {
                     onSelectPod(p.pod_id);
                     onSelectInbox("all");
+                    closeMailboxes();
                   }}
                 >
                   <span className="side-item-label">{(p.name || p.pod_id).toUpperCase()}</span>
@@ -311,7 +326,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
           <div className="side-list">
             <button
               className={`side-item ${selectedInbox === "all" ? "active" : ""}`}
-              onClick={() => onSelectInbox("all")}
+              onClick={() => {
+                onSelectInbox("all");
+                closeMailboxes();
+              }}
             >
               <span className="side-item-label">ALL INBOXES</span>
               <span className="side-count">{totalUnreadCount}</span>
@@ -340,7 +358,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
                   </span>
                   <button
                     className="inbox-row-btn"
-                    onClick={() => onSelectInbox(ibx.inbox_id)}
+                    onClick={() => {
+                      onSelectInbox(ibx.inbox_id);
+                      closeMailboxes();
+                    }}
                     title={ibx.inbox_id}
                   >
                     <span className="side-item-label inbox-name">
@@ -382,7 +403,14 @@ export const InboxView: React.FC<InboxViewProps> = ({
             })}
           </div>
           <div style={{ padding: "8px 4px 0" }}>
-            <button className="btn btn-c-blue" style={{ width: "100%" }} onClick={onOpenNewInbox}>
+            <button
+              className="btn btn-c-blue"
+              style={{ width: "100%" }}
+              onClick={() => {
+                closeMailboxes();
+                onOpenNewInbox();
+              }}
+            >
               + ADD MAILBOX
             </button>
           </div>
@@ -395,20 +423,35 @@ export const InboxView: React.FC<InboxViewProps> = ({
           <div className="side-list">
             <button
               className={`side-item ${selectedView === "inbox" ? "active" : ""}`}
-              onClick={() => onSelectView("inbox")}
+              onClick={() => {
+                onSelectView("inbox");
+                closeMailboxes();
+              }}
             >
               <span>
                 <span className="accent-blue">●</span> INBOX
               </span>
               <span className="side-count accent-blue">{totalUnreadCount}</span>
             </button>
-            <button className="side-item" onClick={onGoToDrafts}>
+            <button
+              className="side-item"
+              onClick={() => {
+                closeMailboxes();
+                onGoToDrafts();
+              }}
+            >
               <span>
                 <span className="accent-orange">●</span> DRAFTS
               </span>
               <span className="side-count accent-orange">{draftCount}</span>
             </button>
-            <button className="side-item" onClick={onGoToDrafts}>
+            <button
+              className="side-item"
+              onClick={() => {
+                closeMailboxes();
+                onGoToDrafts();
+              }}
+            >
               <span>
                 <span className="accent-yellow">●</span> SCHEDULED
               </span>
@@ -416,7 +459,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
             </button>
             <button
               className={`side-item ${selectedView === "sent" ? "active" : ""}`}
-              onClick={() => onSelectView("sent")}
+              onClick={() => {
+                onSelectView("sent");
+                closeMailboxes();
+              }}
             >
               <span>
                 <span className="accent-green">●</span> SENT
@@ -424,7 +470,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
             </button>
             <button
               className={`side-item ${selectedView === "trash" ? "active" : ""}`}
-              onClick={() => onSelectView("trash")}
+              onClick={() => {
+                onSelectView("trash");
+                closeMailboxes();
+              }}
             >
               <span>
                 <span className="accent-red">●</span> TRASH
@@ -450,13 +499,41 @@ export const InboxView: React.FC<InboxViewProps> = ({
               <button
                 key={lbl}
                 className={`label-chip chip-${labelAccent(lbl)} ${selectedLabel === lbl ? "active" : ""}`}
-                onClick={() => onSelectLabel(selectedLabel === lbl ? "" : lbl)}
+                onClick={() => {
+                  onSelectLabel(selectedLabel === lbl ? "" : lbl);
+                  closeMailboxes();
+                }}
               >
                 [{lbl}]
               </button>
             ))}
           </div>
         </div>
+    </>
+  );
+
+  const mailboxTitle =
+    selectedInbox === "all" ? "UNIFIED STREAM" : selectedInbox;
+
+  const showList = !isPhone || !readerOpen;
+  const showReader = !isPhone || readerOpen;
+
+  return (
+    <div
+      className={`inbox-grid ${isPhone ? "layout-phone" : ""} ${isTablet ? "layout-tablet" : ""}`}
+      style={
+        compact
+          ? undefined
+          : {
+              gridTemplateColumns: `${sidebarWidth}px 5px ${threadListWidth}px 5px minmax(300px, 1fr)`,
+            }
+      }
+    >
+      {!compact && (
+        <>
+      {/* Left Rail */}
+      <aside className="sidebar">
+        {sidebarInner}
       </aside>
 
       <div
@@ -465,15 +542,46 @@ export const InboxView: React.FC<InboxViewProps> = ({
         onPointerDown={(e) => startColResize("sidebar", e)}
         onDoubleClick={() => onResizeSidebar(240, true)}
       />
+        </>
+      )}
 
+      {compact && mailboxesOpen && (
+        <div className="sheet-backdrop mailbox-sheet-backdrop" onClick={closeMailboxes}>
+          <aside
+            className="sidebar mailbox-sheet"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sheet-head">
+              <span className="accent-blue">■ MAILBOXES</span>
+              <button type="button" className="btn btn-sm" onClick={closeMailboxes}>
+                CLOSE
+              </button>
+            </div>
+            {sidebarInner}
+          </aside>
+        </div>
+      )}
+
+      {showList && (
+      <>
       {/* Middle Thread List */}
       <section className="thread-list">
         <div className="thread-list-header">
+          {compact && (
+            <button
+              type="button"
+              className="btn btn-sm btn-c-blue mailbox-open-btn"
+              onClick={() => onOpenMailboxes?.()}
+            >
+              <Menu size={16} strokeWidth={1.75} />
+              MAILBOXES
+            </button>
+          )}
           <span
             className="accent-blue"
             style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 700 }}
           >
-            {selectedInbox === "all" ? "UNIFIED STREAM" : selectedInbox} · {filteredThreads.length}
+            {mailboxTitle} · {filteredThreads.length}
             {selectedLabel ? ` [${selectedLabel}]` : ""}
           </span>
           <div
@@ -514,7 +622,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 className={`thread-row row-${rowColor} ${isUnread ? "unread" : ""} ${
                   isSelected ? "selected" : ""
                 }`}
-                onClick={() => onSelectThread(t)}
+                onClick={() => {
+                  onSelectThread(t);
+                  if (isPhone) onOpenReader?.();
+                }}
               >
                 <div className="thread-row-top">
                   <span className="thread-sender">
@@ -549,16 +660,33 @@ export const InboxView: React.FC<InboxViewProps> = ({
           })
         )}
       </section>
+      </>
+      )}
 
+      {!compact && (
       <div
         className={`col-resizer ${resizingCol === "threads" ? "resizing" : ""}`}
         title="Drag to resize thread list (double-click to reset)"
         onPointerDown={(e) => startColResize("threads", e)}
         onDoubleClick={() => onResizeThreadList(340, true)}
       />
+      )}
 
+      {showReader && (
+      <>
       {/* Right Thread Reader */}
       <section className="reader-pane">
+        {isPhone && (
+          <div className="phone-back-bar">
+            <button type="button" className="btn btn-sm" onClick={() => onBackFromReader?.()}>
+              <ChevronLeft size={18} strokeWidth={1.75} />
+              BACK
+            </button>
+            <span className="phone-back-title">
+              {displayThread?.subject || "THREAD"}
+            </span>
+          </div>
+        )}
         {!displayThread ? (
           <div className="empty-state">
             <div>SELECT A THREAD</div>
@@ -569,9 +697,9 @@ export const InboxView: React.FC<InboxViewProps> = ({
             <div className="reader-scroll">
               <div className="corner-box corner-blue reader-header">
                 <div className="corner-b" />
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
+                <div className="reader-header-top">
                   <h1 className="reader-subject">{displayThread.subject || "(no subject)"}</h1>
-                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                  <div className="reader-header-actions">
                     <button
                       className="btn btn-sm btn-c-blue"
                       onClick={() => void onMarkUnread(displayThread)}
@@ -581,7 +709,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
                     </button>
                     <button
                       className="btn btn-sm btn-danger"
-                      onClick={() => onDeleteThread(displayThread)}
+                      onClick={() => {
+                        void onDeleteThread(displayThread);
+                        if (isPhone) onBackFromReader?.();
+                      }}
                       title="Delete thread"
                     >
                       DELETE
@@ -625,7 +756,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                           value={newLabelInput}
                           onChange={(e) => setNewLabelInput(e.target.value)}
                           placeholder="+label"
-                          style={{ width: 68, fontSize: 10, padding: "1px 5px" }}
+                          className="label-add-input"
                         />
                       </form>
                     </div>
@@ -723,7 +854,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                       disabled={sendingReply || !replyText.trim() || !effectiveReplyAs}
                       onClick={() => void handleSend()}
                     >
-                      {sendingReply ? "SENDING..." : "SEND ⌘↵"}
+                      {sendingReply ? "SENDING..." : isPhone ? "SEND" : "SEND ⌘↵"}
                     </button>
                   </div>
                 </div>
@@ -732,6 +863,8 @@ export const InboxView: React.FC<InboxViewProps> = ({
           </>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 };

@@ -122,7 +122,7 @@ export const InfrastructureView: React.FC<InfrastructureViewProps> = ({
       </div>
 
       {/* Inline Provision Bar */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+      <div className="infra-toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -151,7 +151,7 @@ export const InfrastructureView: React.FC<InfrastructureViewProps> = ({
       {showNewInbox && (
         <form
           onSubmit={handleProvision}
-          className="corner-box"
+          className="corner-box infra-provision-grid"
           style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr auto", gap: 8 }}
         >
           <div className="corner-b" />

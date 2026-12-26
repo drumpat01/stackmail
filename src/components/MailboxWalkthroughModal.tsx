@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { openExternalUrl } from "../bridge";
 import type { DomainRecord, PodRecord, PublicConfigStatus } from "../types";
+import { isIosRuntime } from "../platform";
 
 type ProviderChoice = "agentmail" | "gmail" | "proton";
 type WizardStep = 1 | 2 | 3;
@@ -308,19 +309,27 @@ export const MailboxWalkthroughModal: React.FC<MailboxWalkthroughModalProps> = (
                   className={`corner-box corner-violet wizard-provider-card ${
                     provider === "proton" ? "selected" : ""
                   }`}
-                  onClick={() => setProvider("proton")}
+                  disabled={isIosRuntime()}
+                  onClick={() => {
+                    if (!isIosRuntime()) setProvider("proton");
+                  }}
                 >
                   <div className="corner-b" />
                   <div className="accent-violet" style={{ fontWeight: 700, letterSpacing: "0.08em" }}>
                     03 // PROTON MAIL
                   </div>
                   <div style={{ fontSize: 11, color: "var(--fg-muted)", marginTop: 6 }}>
-                    Connect your encrypted Proton Mail account locally through Proton Mail Bridge
-                    (IMAP 1143 / SMTP 1025) — zero old mail pulled.
+                    {isIosRuntime()
+                      ? "Proton Mail Bridge runs on a computer at 127.0.0.1. Connect Proton from the desktop StackMail app."
+                      : "Connect your encrypted Proton Mail account locally through Proton Mail Bridge (IMAP 1143 / SMTP 1025) — zero old mail pulled."}
                   </div>
                   <div style={{ marginTop: 10 }}>
                     <span className={`tag tag-upper ${config?.has_proton ? "tag-green" : "tag-violet"}`}>
-                      {config?.has_proton ? `CONNECTED: ${config.proton_email}` : "LOCAL BRIDGE"}
+                      {isIosRuntime()
+                        ? "DESKTOP ONLY"
+                        : config?.has_proton
+                          ? `CONNECTED: ${config.proton_email}`
+                          : "LOCAL BRIDGE"}
                     </span>
                   </div>
                 </button>

@@ -1,6 +1,6 @@
 # StackMail
 
-A fast, local-first Linux desktop email client built with **Tauri v2**, **Rust**, **React**, **SQLite**, and **OpenMono** — designed natively around the [`agentmail.to`](https://agentmail.to) API, WebSocket stream, and `agentmail-cli`, with optional new-mail-only **Gmail** and **Proton Mail Bridge** support.
+A fast, local-first email client for Linux, Windows, macOS, and iOS, built with **Tauri v2**, **Rust**, **React**, **SQLite**, and **OpenMono** — designed natively around the [`agentmail.to`](https://agentmail.to) API, WebSocket stream, and `agentmail-cli`, with optional new-mail-only **Gmail** and **Proton Mail Bridge** support.
 
 ![StackMail Screenshot](docs/screenshot.png)
 
@@ -45,6 +45,24 @@ npm install
 npm run tauri:dev
 ```
 Without any credentials configured, StackMail launches in **Demo Mode** so you can explore every screen immediately. Click **+ ADD MAILBOX** (or **CFG**) to connect AgentMail, Gmail, or Proton Mail.
+
+### iOS (Simulator or device)
+Requires macOS, Xcode, CocoaPods, and the Rust iOS targets:
+
+```bash
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+npm install
+npm run tauri:ios:init
+npm run tauri:ios:dev -- "iPhone 27.2"
+```
+
+The iPhone layout uses a bottom tab bar (Inbox, Drafts, Infra, More), stacked thread reading, and a Mailboxes drawer. iPad uses a two-pane inbox and drafts layout with the top navigation in both portrait and landscape. AgentMail and Gmail (App Password IMAP/SMTP) work on device. `agentmail-cli`, the system tray, in-app desktop updates, and Proton Mail Bridge (`127.0.0.1`) stay desktop-only.
+
+Release simulator build:
+
+```bash
+npm run tauri:ios:build -- --debug --target aarch64-sim
+```
 
 ### Install as a standalone Linux desktop app
 ```bash
