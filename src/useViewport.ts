@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isIosRuntime } from "./platform";
 
 export type ViewportKind = "phone" | "tablet" | "desktop";
 
@@ -9,16 +10,10 @@ export interface ViewportState {
   isDesktop: boolean;
 }
 
-const PHONE_QUERY = "(max-width: 820px)";
-const TABLET_QUERY = "(min-width: 821px) and (max-width: 1100px)";
+const PHONE_MAX = 820;
+const TABLET_MAX = 1100;
 
-function readViewport(): ViewportState {
-  if (typeof window === "undefined") {
-    return { kind: "desktop", isPhone: false, isTablet: false, isDesktop: true };
-  }
-  const isPhone = window.matchMedia(PHONE_QUERY).matches;
-  const isTablet = window.matchMedia(TABLET_QUERY).matches;
-  const kind: ViewportKind = isPhone ? "phone" : isTablet ? "tablet" : "desktop";
+function viewportFromKind(kind: ViewportKind): ViewportState {
   switch (kind) {
     case "phone":
       return { kind, isPhone: true, isTablet: false, isDesktop: false };
@@ -33,19 +28,40 @@ function readViewport(): ViewportState {
   }
 }
 
+function applyViewportAttribute(kind: ViewportKind): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.setAttribute("data-viewport", kind);
+}
+
+export function readViewport(): ViewportState {
+  if (typeof window === "undefined") {
+    return viewportFromKind("desktop");
+  }
+  const width = window.innerWidth;
+  const isPhone = width <= PHONE_MAX;
+  // iPad landscape is wider than the desktop breakpoint, but it is still a tablet.
+  const isTablet = !isPhone && (isIosRuntime() || width <= TABLET_MAX);
+  const kind: ViewportKind = isPhone ? "phone" : isTablet ? "tablet" : "desktop";
+  const viewport = viewportFromKind(kind);
+  applyViewportAttribute(kind);
+  return viewport;
+}
+
+if (typeof window !== "undefined") {
+  readViewport();
+}
+
 export function useViewport(): ViewportState {
   const [viewport, setViewport] = useState<ViewportState>(readViewport);
 
   useEffect(() => {
-    const phoneMq = window.matchMedia(PHONE_QUERY);
-    const tabletMq = window.matchMedia(TABLET_QUERY);
     const update = () => setViewport(readViewport());
-    phoneMq.addEventListener("change", update);
-    tabletMq.addEventListener("change", update);
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
     update();
     return () => {
-      phoneMq.removeEventListener("change", update);
-      tabletMq.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("orientationchange", update);
     };
   }, []);
 

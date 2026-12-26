@@ -56,7 +56,7 @@ npm run tauri:ios:init
 npm run tauri:ios:dev -- "iPhone 27.2"
 ```
 
-The iPhone layout uses a bottom tab bar (Inbox, Drafts, Infra, More), stacked thread reading, and a Mailboxes drawer. iPad uses a two-pane inbox and drafts layout with the top navigation. AgentMail and Gmail (App Password IMAP/SMTP) work on device. `agentmail-cli`, the system tray, in-app desktop updates, and Proton Mail Bridge (`127.0.0.1`) stay desktop-only.
+The iPhone layout uses a bottom tab bar (Inbox, Drafts, Infra, More), stacked thread reading, and a Mailboxes drawer. iPad uses a two-pane inbox and drafts layout with the top navigation in both portrait and landscape. AgentMail and Gmail (App Password IMAP/SMTP) work on device. `agentmail-cli`, the system tray, in-app desktop updates, and Proton Mail Bridge (`127.0.0.1`) stay desktop-only.
 
 Release simulator build:
 
