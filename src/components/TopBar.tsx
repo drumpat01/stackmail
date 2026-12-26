@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { PenSquare, RefreshCw } from "lucide-react";
 import type { MainTab, OpenMonoWidth, ThemeMode, WsStatusEvent } from "../types";
 
 const FONT_OPTIONS: Array<{ value: OpenMonoWidth; short: string; label: string }> = [
@@ -29,6 +30,7 @@ interface TopBarProps {
   onSync: () => void;
   syncing: boolean;
   demoMode: boolean;
+  isPhone?: boolean;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -51,6 +53,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSync,
   syncing,
   demoMode,
+  isPhone = false,
 }) => {
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
   const fontMenuRef = useRef<HTMLDivElement | null>(null);
@@ -73,6 +76,54 @@ export const TopBar: React.FC<TopBarProps> = ({
   const isWarn = demoMode || wsStatus.status === "connecting" || wsStatus.status === "reconnecting";
   const isErr = wsStatus.status === "error" || wsStatus.status === "offline";
   const dotClass = isLive ? "live" : isErr ? "err" : isWarn ? "warn" : "";
+
+  if (isPhone) {
+    return (
+      <header className="topbar topbar-phone">
+        <div className="topbar-phone-row">
+          <span className="brand-mark">StackMail</span>
+          <span className="status-pill" title={wsStatus.detail}>
+            <span className={`status-dot ${dotClass}`} />
+            <span className={isLive ? "accent-green" : isErr ? "accent-red" : isWarn ? "accent-orange" : ""}>
+              {demoMode ? "DEMO" : wsStatus.status.toUpperCase()}
+            </span>
+          </span>
+          <div className="topbar-phone-actions">
+            <button
+              className="btn btn-icon btn-c-blue"
+              onClick={onSync}
+              disabled={syncing}
+              title="Sync"
+              aria-label="Sync"
+            >
+              <RefreshCw size={18} strokeWidth={1.75} className={syncing ? "spin" : ""} />
+            </button>
+            <button
+              className="btn btn-icon btn-green"
+              onClick={onOpenCompose}
+              title="Compose"
+              aria-label="Compose"
+            >
+              <PenSquare size={18} strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+        <div className="search-box search-box-phone">
+          <input
+            ref={searchInputRef}
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="SEARCH THREADS, LABELS, INBOXES..."
+          />
+          {searchQuery && (
+            <button className="search-key" onClick={() => onSearchChange("")} title="Clear search">
+              ×
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="topbar">

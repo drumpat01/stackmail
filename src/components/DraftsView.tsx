@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { tagColorClass } from "../labelColors";
 import type { DraftRecord, InboxRecord } from "../types";
 
@@ -14,6 +15,8 @@ interface DraftsViewProps {
   onCreateNewDraft: () => void;
   queueWidth: number;
   onResizeQueue: (width: number, commit: boolean) => void;
+  isPhone?: boolean;
+  isTablet?: boolean;
 }
 
 export const DraftsView: React.FC<DraftsViewProps> = ({
@@ -25,9 +28,13 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
   onCreateNewDraft,
   queueWidth,
   onResizeQueue,
+  isPhone = false,
+  isTablet = false,
 }) => {
+  const compact = isPhone || isTablet;
   const [filter, setFilter] = useState<"all" | "pending" | "scheduled">("all");
   const [selectedId, setSelectedId] = useState<string | null>(drafts[0]?.draft_id ?? null);
+  const [phoneEditorOpen, setPhoneEditorOpen] = useState(false);
   const [toField, setToField] = useState("");
   const [subjectField, setSubjectField] = useState("");
   const [textField, setTextField] = useState("");
@@ -113,16 +120,25 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
     try {
       await handleSaveChanges();
       await onApproveSend(activeDraft);
+      if (isPhone) setPhoneEditorOpen(false);
     } finally {
       setBusy(false);
     }
   };
 
+  const showQueue = !isPhone || !phoneEditorOpen;
+  const showEditor = !isPhone || phoneEditorOpen;
+
   return (
     <div
-      className="drafts-grid"
-      style={{ gridTemplateColumns: `${queueWidth}px 5px minmax(360px, 1fr)` }}
+      className={`drafts-grid ${isPhone ? "layout-phone" : ""} ${isTablet ? "layout-tablet" : ""}`}
+      style={
+        compact
+          ? undefined
+          : { gridTemplateColumns: `${queueWidth}px 5px minmax(360px, 1fr)` }
+      }
     >
+      {showQueue && (
       <aside className="drafts-queue">
         <div
           style={{
@@ -177,7 +193,10 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
                 <button
                   key={d.draft_id}
                   className={`draft-card ${isSelected ? "selected" : ""}`}
-                  onClick={() => setSelectedId(d.draft_id)}
+                  onClick={() => {
+                    setSelectedId(d.draft_id);
+                    if (isPhone) setPhoneEditorOpen(true);
+                  }}
                 >
                   <div style={{ fontSize: 11, opacity: 0.78 }}>
                     TO: {(d.to ?? []).join(", ") || "(unset)"}
@@ -204,15 +223,28 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
           )}
         </div>
       </aside>
+      )}
 
+      {!compact && (
       <div
         className={`col-resizer ${resizing ? "resizing" : ""}`}
         title="Drag to resize drafts queue (double-click to reset)"
         onPointerDown={startResize}
         onDoubleClick={() => onResizeQueue(330, true)}
       />
+      )}
 
+      {showEditor && (
       <main className="draft-workspace dot-grid">
+        {isPhone && (
+          <div className="phone-back-bar">
+            <button type="button" className="btn btn-sm" onClick={() => setPhoneEditorOpen(false)}>
+              <ChevronLeft size={18} strokeWidth={1.75} />
+              BACK
+            </button>
+            <span className="phone-back-title">{activeDraft?.subject || "DRAFT"}</span>
+          </div>
+        )}
         {!activeDraft ? (
           <div className="empty-state">
             <div>NO DRAFT SELECTED</div>
@@ -353,7 +385,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
                     disabled={busy}
                     onClick={() => void handleApprove()}
                   >
-                    {busy ? "SENDING..." : "APPROVE & SEND ⌘↵"}
+                    {busy ? "SENDING..." : isPhone ? "APPROVE & SEND" : "APPROVE & SEND ⌘↵"}
                   </button>
                 </div>
               </div>
@@ -361,6 +393,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
           </>
         )}
       </main>
+      )}
     </div>
   );
 };

@@ -1,0 +1,472 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		12F4FE2FD918CD7B17AFA282 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 437838415FE8E8A65817445D /* UIKit.framework */; };
+		2DD58ABBCDF32449808E71C3 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B364BBBFA6859A256A76D65 /* QuartzCore.framework */; };
+		3BE90D4CD02B925D4371164A /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA1FB1B1A28E554ED5ACE173 /* MetalKit.framework */; };
+		448B91CBE3C99A48CD56F1B2 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E67A947B2627DD455E96464A /* Metal.framework */; };
+		539545FCF5C8B0F11E464197 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 63301069A85375CAC9BB6579 /* Security.framework */; };
+		539B403D790C0B4D6525D19A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F3394120EC7161DD125178CD /* Assets.xcassets */; };
+		61ADCDE043A2EA2CE2491997 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5F12595D49B799EE13D9EF46 /* main.mm */; };
+		69C80B01A96762F3EB8F587A /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ABD024068A5C7D5A90A2EA6D /* CoreGraphics.framework */; };
+		B032D16FF27F561796836FE1 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DDC7095CE52DD28AADD8A0F1 /* LaunchScreen.storyboard */; };
+		D01E265D143CD8C0208EB665 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E43DF23CD47E06B6510E5E01 /* WebKit.framework */; };
+		D4BA9FB3B62436B15221B1B4 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 6943885821D1B58EB8A0FAD3 /* assets */; };
+		F84AE1D315292EF08E844933 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FB5A24B2958208A82706DA3 /* libapp.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0B364BBBFA6859A256A76D65 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		1F5F4940743553BBD024E425 /* config.rs */ = {isa = PBXFileReference; path = config.rs; sourceTree = "<group>"; };
+		2C073F4052ABCDFC6A78D346 /* db.rs */ = {isa = PBXFileReference; path = db.rs; sourceTree = "<group>"; };
+		2FB5A24B2958208A82706DA3 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		3B996597C915896C5A70AFEB /* ws.rs */ = {isa = PBXFileReference; path = ws.rs; sourceTree = "<group>"; };
+		437838415FE8E8A65817445D /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		4449A17D4FD08989624272F7 /* api.rs */ = {isa = PBXFileReference; path = api.rs; sourceTree = "<group>"; };
+		4F3FA781D754E932C3FCA521 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		54CB5778F5AC8BC953B929AF /* agentmail-local_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "agentmail-local_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		58699D4A30C2EF5209F06674 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		5F12595D49B799EE13D9EF46 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		5F9357D7A23570F5565189DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		63301069A85375CAC9BB6579 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		6943885821D1B58EB8A0FAD3 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		854B59B0D446834D46F9B7B2 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		A383372438F1A36F77B8F082 /* agentmail-local_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "agentmail-local_iOS.entitlements"; sourceTree = "<group>"; };
+		A5C007990E059CAF1142D038 /* cli.rs */ = {isa = PBXFileReference; path = cli.rs; sourceTree = "<group>"; };
+		ABD024068A5C7D5A90A2EA6D /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		DDC7095CE52DD28AADD8A0F1 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		E43DF23CD47E06B6510E5E01 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		E67A947B2627DD455E96464A /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		EA1FB1B1A28E554ED5ACE173 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		F3394120EC7161DD125178CD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FD6CA8F1473A131730303391 /* gmail.rs */ = {isa = PBXFileReference; path = gmail.rs; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A9AA08D41F6E788232890749 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F84AE1D315292EF08E844933 /* libapp.a in Frameworks */,
+				69C80B01A96762F3EB8F587A /* CoreGraphics.framework in Frameworks */,
+				448B91CBE3C99A48CD56F1B2 /* Metal.framework in Frameworks */,
+				3BE90D4CD02B925D4371164A /* MetalKit.framework in Frameworks */,
+				2DD58ABBCDF32449808E71C3 /* QuartzCore.framework in Frameworks */,
+				539545FCF5C8B0F11E464197 /* Security.framework in Frameworks */,
+				12F4FE2FD918CD7B17AFA282 /* UIKit.framework in Frameworks */,
+				D01E265D143CD8C0208EB665 /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		15FC92E6A6CEC4F85A09BEBE /* agentmail-local_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				A383372438F1A36F77B8F082 /* agentmail-local_iOS.entitlements */,
+				5F9357D7A23570F5565189DC /* Info.plist */,
+			);
+			path = "agentmail-local_iOS";
+			sourceTree = "<group>";
+		};
+		3CE28607FC2A5387837ED20F /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		49FAEDD482FBA83EDC222FCF /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				7B14AAABA829FA5476E8523C /* agentmail-local */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		4B58B712427AB0C276F5A8FE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				ABD024068A5C7D5A90A2EA6D /* CoreGraphics.framework */,
+				2FB5A24B2958208A82706DA3 /* libapp.a */,
+				E67A947B2627DD455E96464A /* Metal.framework */,
+				EA1FB1B1A28E554ED5ACE173 /* MetalKit.framework */,
+				0B364BBBFA6859A256A76D65 /* QuartzCore.framework */,
+				63301069A85375CAC9BB6579 /* Security.framework */,
+				437838415FE8E8A65817445D /* UIKit.framework */,
+				E43DF23CD47E06B6510E5E01 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		546A6BBAC8EF4DAD14D86006 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				58699D4A30C2EF5209F06674 /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		71A655FD4AA06A60F689CA89 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				54CB5778F5AC8BC953B929AF /* agentmail-local_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7B14AAABA829FA5476E8523C /* agentmail-local */ = {
+			isa = PBXGroup;
+			children = (
+				5F12595D49B799EE13D9EF46 /* main.mm */,
+				546A6BBAC8EF4DAD14D86006 /* bindings */,
+			);
+			path = "agentmail-local";
+			sourceTree = "<group>";
+		};
+		B526E2D07FC91856E79CF7F7 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				4449A17D4FD08989624272F7 /* api.rs */,
+				A5C007990E059CAF1142D038 /* cli.rs */,
+				1F5F4940743553BBD024E425 /* config.rs */,
+				2C073F4052ABCDFC6A78D346 /* db.rs */,
+				FD6CA8F1473A131730303391 /* gmail.rs */,
+				4F3FA781D754E932C3FCA521 /* lib.rs */,
+				854B59B0D446834D46F9B7B2 /* main.rs */,
+				3B996597C915896C5A70AFEB /* ws.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		C68301E40FF4276A5A78B183 = {
+			isa = PBXGroup;
+			children = (
+				6943885821D1B58EB8A0FAD3 /* assets */,
+				F3394120EC7161DD125178CD /* Assets.xcassets */,
+				DDC7095CE52DD28AADD8A0F1 /* LaunchScreen.storyboard */,
+				15FC92E6A6CEC4F85A09BEBE /* agentmail-local_iOS */,
+				3CE28607FC2A5387837ED20F /* Externals */,
+				49FAEDD482FBA83EDC222FCF /* Sources */,
+				B526E2D07FC91856E79CF7F7 /* src */,
+				4B58B712427AB0C276F5A8FE /* Frameworks */,
+				71A655FD4AA06A60F689CA89 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		68CDBB0E32175249726B0B71 /* agentmail-local_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D0D60E6D08310DBDB4D4CFD6 /* Build configuration list for PBXNativeTarget "agentmail-local_iOS" */;
+			buildPhases = (
+				C3456F5394075A72B4AC65B5 /* Build Rust Code */,
+				DF92846BF8B46EF7E94F7419 /* Sources */,
+				C1A19C45F8FF13D6CC085794 /* Resources */,
+				A9AA08D41F6E788232890749 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "agentmail-local_iOS";
+			packageProductDependencies = (
+			);
+			productName = "agentmail-local_iOS";
+			productReference = 54CB5778F5AC8BC953B929AF /* agentmail-local_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5491F59CE44C2D7A09345FB5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = B151AF47FAF8A49B4E31C8FA /* Build configuration list for PBXProject "agentmail-local" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C68301E40FF4276A5A78B183;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 71A655FD4AA06A60F689CA89 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				68CDBB0E32175249726B0B71 /* agentmail-local_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C1A19C45F8FF13D6CC085794 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				539B403D790C0B4D6525D19A /* Assets.xcassets in Resources */,
+				B032D16FF27F561796836FE1 /* LaunchScreen.storyboard in Resources */,
+				D4BA9FB3B62436B15221B1B4 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		C3456F5394075A72B4AC65B5 /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "npm run -- tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DF92846BF8B46EF7E94F7419 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				61ADCDE043A2EA2CE2491997 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0C3259B1D543F59DC6E85934 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		1ECBD37D30878ACAAF14A939 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "agentmail-local_iOS/agentmail-local_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "agentmail-local_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.patrick.agentmail-local";
+				PRODUCT_NAME = StackMail;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		41FA712DA958630C268F5502 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		4D185886825B63D7E58C3475 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "agentmail-local_iOS/agentmail-local_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "agentmail-local_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.patrick.agentmail-local";
+				PRODUCT_NAME = StackMail;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B151AF47FAF8A49B4E31C8FA /* Build configuration list for PBXProject "agentmail-local" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				41FA712DA958630C268F5502 /* debug */,
+				0C3259B1D543F59DC6E85934 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		D0D60E6D08310DBDB4D4CFD6 /* Build configuration list for PBXNativeTarget "agentmail-local_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D185886825B63D7E58C3475 /* debug */,
+				1ECBD37D30878ACAAF14A939 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5491F59CE44C2D7A09345FB5 /* Project object */;
+}

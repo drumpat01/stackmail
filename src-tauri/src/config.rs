@@ -203,16 +203,63 @@ impl Default for AppConfig {
     }
 }
 
-pub fn config_dir() -> PathBuf {
-    dirs::config_dir()
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn home_fallback_dir() -> PathBuf {
+    dirs::home_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("agentmail-local")
+        .join("Library/Application Support/agentmail-local")
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn dir_is_writable(dir: &PathBuf) -> bool {
+    if fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(".write-probe");
+    match fs::write(&probe, b"") {
+        Ok(()) => {
+            let _ = fs::remove_file(&probe);
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn resolve_mobile_dir(preferred: Option<PathBuf>) -> PathBuf {
+    if let Some(base) = preferred {
+        let dir = base.join("agentmail-local");
+        if dir_is_writable(&dir) {
+            return dir;
+        }
+    }
+    home_fallback_dir()
+}
+
+pub fn config_dir() -> PathBuf {
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        return resolve_mobile_dir(dirs::config_dir());
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        dirs::config_dir()
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join("agentmail-local")
+    }
 }
 
 pub fn data_dir() -> PathBuf {
-    dirs::data_local_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("agentmail-local")
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        return resolve_mobile_dir(dirs::data_local_dir());
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        dirs::data_local_dir()
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join("agentmail-local")
+    }
 }
 
 pub fn config_path() -> PathBuf {

@@ -27,8 +27,12 @@ import { CommandPalette, type PaletteCommand } from "./components/CommandPalette
 import { ComposeModal } from "./components/ComposeModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { MailboxWalkthroughModal } from "./components/MailboxWalkthroughModal";
+import { BottomTabBar } from "./components/BottomTabBar";
+import { MoreSheet } from "./components/MoreSheet";
+import { useViewport } from "./useViewport";
 
 export const App: React.FC = () => {
+  const { isPhone, isTablet } = useViewport();
   const [config, setConfig] = useState<PublicConfigStatus | null>(null);
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [activeTab, setActiveTab] = useState<MainTab>("inbox");
@@ -111,12 +115,28 @@ export const App: React.FC = () => {
   const [composeOpen, setComposeOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const [phoneReaderOpen, setPhoneReaderOpen] = useState(false);
+  const [mailboxesOpen, setMailboxesOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    const kind = isPhone ? "phone" : isTablet ? "tablet" : "desktop";
+    document.documentElement.setAttribute("data-viewport", kind);
+  }, [isPhone, isTablet]);
+
+  useEffect(() => {
+    if (!isPhone && !isTablet) {
+      setMailboxesOpen(false);
+      setMoreOpen(false);
+      setPhoneReaderOpen(false);
+    }
+  }, [isPhone, isTablet]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -289,6 +309,7 @@ export const App: React.FC = () => {
   const runUpdateCheck = useCallback(
     async (manual: boolean) => {
       if (!bridge.isTauriRuntime()) return;
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
       try {
         const update = await checkAppUpdate();
         if (update?.available) {
@@ -391,6 +412,9 @@ export const App: React.FC = () => {
         setComposeOpen(false);
         setSettingsOpen(false);
         setWalkthroughOpen(false);
+        setMailboxesOpen(false);
+        setMoreOpen(false);
+        setCliOpen(false);
         return;
       }
       if (typing) return;
@@ -830,12 +854,14 @@ export const App: React.FC = () => {
       }));
       setActiveThreadDetail(null);
       setSelectedThreadId(null);
+      setPhoneReaderOpen(false);
       showNotice(`DELETED ${thread.thread_id}`);
       return;
     }
     await bridge.deleteThread(thread.inbox_id, thread.thread_id);
     setActiveThreadDetail(null);
     setSelectedThreadId(null);
+    setPhoneReaderOpen(false);
     await performSync();
   };
 
@@ -917,7 +943,12 @@ export const App: React.FC = () => {
     <div className="app-shell">
       <TopBar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          setMoreOpen(false);
+          setMailboxesOpen(false);
+          setPhoneReaderOpen(false);
+        }}
         draftCount={snapshot.drafts.length}
         wsStatus={wsStatus}
         searchQuery={searchQuery}
@@ -935,6 +966,7 @@ export const App: React.FC = () => {
         onSync={() => void performSync()}
         syncing={syncing}
         demoMode={demoMode}
+        isPhone={isPhone}
       />
 
       {demoMode && (
@@ -1024,6 +1056,14 @@ export const App: React.FC = () => {
             onResizeThreadList={(w, commit) => updateLayoutWidth({ threadListWidth: w }, commit)}
             previewLines={previewLines}
             onChangePreviewLines={updatePreviewLines}
+            isPhone={isPhone}
+            isTablet={isTablet}
+            readerOpen={phoneReaderOpen}
+            onOpenReader={() => setPhoneReaderOpen(true)}
+            onBackFromReader={() => setPhoneReaderOpen(false)}
+            mailboxesOpen={mailboxesOpen}
+            onOpenMailboxes={() => setMailboxesOpen(true)}
+            onCloseMailboxes={() => setMailboxesOpen(false)}
           />
         )}
 
@@ -1090,6 +1130,8 @@ export const App: React.FC = () => {
             onCreateNewDraft={() => setComposeOpen(true)}
             queueWidth={layoutWidths.draftsQueueWidth}
             onResizeQueue={(w, commit) => updateLayoutWidth({ draftsQueueWidth: w }, commit)}
+            isPhone={isPhone}
+            isTablet={isTablet}
           />
         )}
 
@@ -1228,9 +1270,39 @@ export const App: React.FC = () => {
             onClose={() => setCliOpen(false)}
             height={layoutWidths.cliHeight}
             onResizeHeight={(h, commit) => updateLayoutWidth({ cliHeight: h }, commit)}
+            isPhone={isPhone}
           />
         )}
       </div>
+
+      {isPhone && (
+        <BottomTabBar
+          activeTab={activeTab}
+          moreOpen={moreOpen}
+          draftCount={snapshot.drafts.length}
+          onSelectTab={(tab) => {
+            setActiveTab(tab);
+            setMoreOpen(false);
+            setMailboxesOpen(false);
+            setPhoneReaderOpen(false);
+          }}
+          onOpenMore={() => setMoreOpen(true)}
+        />
+      )}
+
+      <MoreSheet
+        open={moreOpen}
+        theme={theme}
+        fontWidth={fontStyle.width}
+        cliOpen={cliOpen}
+        onClose={() => setMoreOpen(false)}
+        onToggleTheme={() => void handleToggleTheme()}
+        onChangeFontWidth={(w) => updateFontStyle({ ...fontStyle, width: w })}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenWalkthrough={() => setWalkthroughOpen(true)}
+        onToggleCli={() => setCliOpen((v) => !v)}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
 
       <CommandPalette
         open={paletteOpen}
