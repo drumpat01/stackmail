@@ -280,6 +280,94 @@ impl LocalDb {
         Ok(())
     }
 
+    pub fn set_thread_unread(&self, thread_id: &str, unread: bool) -> Result<Vec<u32>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let now = Utc::now().to_rfc3339();
+
+        let mutate_labels = |val: &mut Value| {
+            let mut labels: Vec<String> = val
+                .get("labels")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                        .collect()
+                })
+                .unwrap_or_default();
+
+            labels.retain(|l| !l.eq_ignore_ascii_case("unread"));
+            if unread {
+                labels.push("unread".to_string());
+            }
+
+            if let Some(obj) = val.as_object_mut() {
+                obj.insert(
+                    "labels".to_string(),
+                    Value::Array(labels.into_iter().map(Value::String).collect()),
+                );
+            }
+        };
+
+        // Update threads summary table
+        let existing_summary: Option<String> = conn
+            .query_row(
+                "SELECT payload FROM threads WHERE thread_id = ?1",
+                params![thread_id],
+                |r| r.get(0),
+            )
+            .ok();
+        if let Some(raw) = existing_summary {
+            if let Ok(mut val) = serde_json::from_str::<Value>(&raw) {
+                mutate_labels(&mut val);
+                let labels_str = val
+                    .get("labels")
+                    .map(|v| v.to_string())
+                    .unwrap_or_else(|| "[]".to_string());
+                let updated_raw = serde_json::to_string(&val).unwrap_or(raw);
+                let _ = conn.execute(
+                    "UPDATE threads SET labels = ?1, payload = ?2, updated_at = ?3 WHERE thread_id = ?4",
+                    params![labels_str, updated_raw, now, thread_id],
+                );
+            }
+        }
+
+        // Update thread_details table & collect IMAP UIDs (if Gmail/Proton)
+        let mut imap_uids = Vec::new();
+        let existing_detail: Option<String> = conn
+            .query_row(
+                "SELECT payload FROM thread_details WHERE thread_id = ?1",
+                params![thread_id],
+                |r| r.get(0),
+            )
+            .ok();
+        if let Some(raw) = existing_detail {
+            if let Ok(mut val) = serde_json::from_str::<Value>(&raw) {
+                mutate_labels(&mut val);
+                if let Some(msgs) = val.get("messages").and_then(|m| m.as_array()) {
+                    for m in msgs {
+                        if let Some(mid) = m.get("message_id").and_then(|v| v.as_str()) {
+                            if let Some(uid_str) = mid
+                                .strip_prefix("gmail_msg_")
+                                .or_else(|| mid.strip_prefix("proton_msg_"))
+                            {
+                                if let Ok(uid) = uid_str.parse::<u32>() {
+                                    imap_uids.push(uid);
+                                }
+                            }
+                        }
+                    }
+                }
+                let updated_raw = serde_json::to_string(&val).unwrap_or(raw);
+                let _ = conn.execute(
+                    "UPDATE thread_details SET payload = ?1, updated_at = ?2 WHERE thread_id = ?3",
+                    params![updated_raw, now, thread_id],
+                );
+            }
+        }
+
+        Ok(imap_uids)
+    }
+
     pub fn save_drafts(&self, items: &[Value]) -> Result<(), String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let now = Utc::now().to_rfc3339();

@@ -129,6 +129,15 @@ export async function updateThreadLabels(
   return invoke("update_thread_labels", { inboxId, threadId, addLabels, removeLabels });
 }
 
+export async function setThreadReadState(
+  inboxId: string,
+  threadId: string,
+  read: boolean
+): Promise<unknown> {
+  if (!isTauriRuntime()) return { ok: true };
+  return invoke("set_thread_read_state", { inboxId, threadId, read });
+}
+
 export async function deleteThread(inboxId: string, threadId: string): Promise<unknown> {
   if (!isTauriRuntime()) return { ok: true };
   return invoke("delete_thread", { inboxId, threadId });

@@ -77,9 +77,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <span className="brand-mark">
-          AGENTMAIL<span className="brand-sep">//</span>LOCAL
-        </span>
+        <span className="brand-mark">StackMail</span>
         <span className="status-pill" title={wsStatus.detail}>
           <span className={`status-dot ${dotClass}`} />
           <span className={isLive ? "accent-green" : isErr ? "accent-red" : isWarn ? "accent-orange" : ""}>

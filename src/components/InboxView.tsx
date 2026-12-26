@@ -34,6 +34,7 @@ interface InboxViewProps {
   onSaveReplyDraft: (thread: ThreadRecord, text: string, fromInboxId: string) => Promise<void>;
   onAddLabel: (thread: ThreadRecord, label: string) => Promise<void>;
   onRemoveLabel: (thread: ThreadRecord, label: string) => Promise<void>;
+  onMarkUnread: (thread: ThreadRecord) => Promise<void>;
   onDeleteThread: (thread: ThreadRecord) => Promise<void>;
   onOpenNewInbox: () => void;
   onGoToDrafts: () => void;
@@ -85,6 +86,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
   onSaveReplyDraft,
   onAddLabel,
   onRemoveLabel,
+  onMarkUnread,
   onDeleteThread,
   onOpenNewInbox,
   onGoToDrafts,
@@ -176,13 +178,18 @@ export const InboxView: React.FC<InboxViewProps> = ({
   const unreadCountByInbox = useMemo(() => {
     const map: Record<string, number> = {};
     for (const t of threads) {
-      const labels = t.labels ?? [];
-      if (labels.includes("unread") || (!labels.includes("sent") && !labels.includes("trash"))) {
+      const lower = (t.labels ?? []).map((l) => l.toLowerCase());
+      if (lower.includes("unread") && !lower.includes("trash")) {
         map[t.inbox_id] = (map[t.inbox_id] ?? 0) + 1;
       }
     }
     return map;
   }, [threads]);
+
+  const totalUnreadCount = useMemo(
+    () => Object.values(unreadCountByInbox).reduce((sum, n) => sum + n, 0),
+    [unreadCountByInbox]
+  );
 
   const allLabels = useMemo(() => {
     const set = new Set<string>(smartLabels.map((s) => s.label));
@@ -307,7 +314,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
               onClick={() => onSelectInbox("all")}
             >
               <span className="side-item-label">ALL INBOXES</span>
-              <span className="side-count">{threads.length}</span>
+              <span className="side-count">{totalUnreadCount}</span>
             </button>
             {visibleInboxes.map((ibx, idx) => {
               const color = rainbowAccent(idx);
@@ -393,7 +400,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
               <span>
                 <span className="accent-blue">●</span> INBOX
               </span>
-              <span className="side-count accent-blue">{threads.length}</span>
+              <span className="side-count accent-blue">{totalUnreadCount}</span>
             </button>
             <button className="side-item" onClick={onGoToDrafts}>
               <span>
@@ -504,7 +511,9 @@ export const InboxView: React.FC<InboxViewProps> = ({
             return (
               <button
                 key={t.thread_id}
-                className={`thread-row row-${rowColor} ${isSelected ? "selected" : ""}`}
+                className={`thread-row row-${rowColor} ${isUnread ? "unread" : ""} ${
+                  isSelected ? "selected" : ""
+                }`}
                 onClick={() => onSelectThread(t)}
               >
                 <div className="thread-row-top">
@@ -560,15 +569,24 @@ export const InboxView: React.FC<InboxViewProps> = ({
             <div className="reader-scroll">
               <div className="corner-box corner-blue reader-header">
                 <div className="corner-b" />
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
                   <h1 className="reader-subject">{displayThread.subject || "(no subject)"}</h1>
-                  <button
-                    className="btn btn-sm btn-danger"
-                    onClick={() => onDeleteThread(displayThread)}
-                    title="Delete thread"
-                  >
-                    DELETE
-                  </button>
+                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                    <button
+                      className="btn btn-sm btn-c-blue"
+                      onClick={() => void onMarkUnread(displayThread)}
+                      title="Mark thread as unread"
+                    >
+                      MARK UNREAD
+                    </button>
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={() => onDeleteThread(displayThread)}
+                      title="Delete thread"
+                    >
+                      DELETE
+                    </button>
+                  </div>
                 </div>
 
                 <div className="meta-grid">

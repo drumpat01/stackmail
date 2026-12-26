@@ -231,6 +231,36 @@ async fn get_thread_detail(
 }
 
 #[tauri::command]
+async fn set_thread_read_state(
+    state: State<'_, AppState>,
+    inbox_id: String,
+    thread_id: String,
+    read: bool,
+) -> Result<Value, String> {
+    let imap_uids = state.db.set_thread_unread(&thread_id, !read)?;
+
+    if thread_id.starts_with("gmail_thr_") {
+        let _ = gmail::set_imap_seen_flags("gmail", imap_uids, read).await;
+        return Ok(json!({ "ok": true, "provider": "gmail", "read": read }));
+    }
+    if thread_id.starts_with("proton_thr_") {
+        let _ = gmail::set_imap_seen_flags("proton", imap_uids, read).await;
+        return Ok(json!({ "ok": true, "provider": "proton", "read": read }));
+    }
+
+    let (add_labels, remove_labels) = if read {
+        (Vec::new(), vec!["unread".to_string()])
+    } else {
+        (vec!["unread".to_string()], Vec::new())
+    };
+    let res = state
+        .api
+        .update_thread_labels(&inbox_id, &thread_id, add_labels, remove_labels)
+        .await?;
+    Ok(res)
+}
+
+#[tauri::command]
 async fn update_thread_labels(
     state: State<'_, AppState>,
     inbox_id: String,
@@ -701,16 +731,16 @@ pub fn run() {
         }))
         .manage(app_state)
         .setup(|app| {
-            let show_item = MenuItem::with_id(app, "show", "Open AgentMail Local", true, None::<&str>)?;
+            let show_item = MenuItem::with_id(app, "show", "Open StackMail", true, None::<&str>)?;
             let toggle_item = MenuItem::with_id(app, "toggle", "Show / Hide Window", true, None::<&str>)?;
             let sync_item = MenuItem::with_id(app, "sync", "Sync Mail Now", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit AgentMail Local", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit StackMail", true, None::<&str>)?;
 
             let menu = Menu::with_items(app, &[&show_item, &toggle_item, &sync_item, &sep, &quit_item])?;
 
             let mut tray_builder = TrayIconBuilder::with_id("agentmail-tray")
-                .tooltip("AgentMail Local")
+                .tooltip("StackMail")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -756,6 +786,7 @@ pub fn run() {
             clear_local_cache,
             sync_all,
             get_thread_detail,
+            set_thread_read_state,
             update_thread_labels,
             delete_thread,
             send_message,

@@ -503,22 +503,76 @@ export const App: React.FC = () => {
     });
   }, [snapshot.threads, searchQuery]);
 
+  const stripUnreadLabel = (labels?: string[]) =>
+    (labels ?? []).filter((l) => l.toLowerCase() !== "unread");
+
   const handleSelectThread = async (thread: ThreadRecord) => {
     setSelectedThreadId(thread.thread_id);
+    const wasUnread = (thread.labels ?? []).some((l) => l.toLowerCase() === "unread");
+
+    // Optimistically mark thread read immediately on click
+    const readThread: ThreadRecord = wasUnread
+      ? { ...thread, labels: stripUnreadLabel(thread.labels) }
+      : thread;
+
+    if (wasUnread) {
+      setSnapshot((prev) => ({
+        ...prev,
+        threads: prev.threads.map((t) =>
+          t.thread_id === thread.thread_id
+            ? { ...t, labels: stripUnreadLabel(t.labels) }
+            : t
+        ),
+      }));
+    }
+
     if (demoMode) {
-      setActiveThreadDetail(thread);
+      setActiveThreadDetail(readThread);
       return;
     }
-    setActiveThreadDetail(thread);
+
+    setActiveThreadDetail(readThread);
+    if (wasUnread) {
+      void bridge.setThreadReadState(thread.inbox_id, thread.thread_id, true).catch(() => {});
+    }
+
     setLoadingThread(true);
     try {
       const full = await bridge.getThreadDetail(thread.inbox_id, thread.thread_id);
-      setActiveThreadDetail(full);
+      setActiveThreadDetail(
+        wasUnread ? { ...full, labels: stripUnreadLabel(full.labels) } : full
+      );
     } catch (err) {
       showNotice(`THREAD LOAD ERROR: ${String(err)}`);
     } finally {
       setLoadingThread(false);
     }
+  };
+
+  const handleMarkUnread = async (thread: ThreadRecord) => {
+    const addUnread = (labels?: string[]) =>
+      Array.from(new Set([...(labels ?? []), "unread"]));
+
+    setSnapshot((prev) => ({
+      ...prev,
+      threads: prev.threads.map((t) =>
+        t.thread_id === thread.thread_id ? { ...t, labels: addUnread(t.labels) } : t
+      ),
+    }));
+    setActiveThreadDetail((prev) =>
+      prev && prev.thread_id === thread.thread_id
+        ? { ...prev, labels: addUnread(prev.labels) }
+        : prev
+    );
+
+    if (!demoMode) {
+      try {
+        await bridge.setThreadReadState(thread.inbox_id, thread.thread_id, false);
+      } catch (err) {
+        showNotice(`MARK UNREAD ERROR: ${String(err)}`);
+      }
+    }
+    showNotice("MARKED AS UNREAD");
   };
 
   const handleToggleTheme = async () => {
@@ -872,6 +926,7 @@ export const App: React.FC = () => {
             onSaveReplyDraft={handleSaveReplyDraft}
             onAddLabel={handleAddLabel}
             onRemoveLabel={handleRemoveLabel}
+            onMarkUnread={handleMarkUnread}
             onDeleteThread={handleDeleteThread}
             onOpenNewInbox={() => setWalkthroughOpen(true)}
             onGoToDrafts={() => setActiveTab("drafts")}

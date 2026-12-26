@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "AGENTMAIL // LOCAL",
+        "title": "StackMail",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,

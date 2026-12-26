@@ -740,3 +740,73 @@ async fn send_smtp_common(
         "subject": subject
     }))
 }
+
+pub async fn set_imap_seen_flags(provider: &str, uids: Vec<u32>, seen: bool) -> Result<(), String> {
+    if uids.is_empty() {
+        return Ok(());
+    }
+    let cfg = config::load_config();
+    let (host, port, email, password, use_starttls, accept_invalid_certs) = match provider {
+        "gmail" => {
+            if cfg.gmail_email.trim().is_empty() || cfg.gmail_app_password.trim().is_empty() {
+                return Ok(());
+            }
+            (
+                "imap.gmail.com".to_string(),
+                993u16,
+                cfg.gmail_email,
+                cfg.gmail_app_password,
+                false,
+                false,
+            )
+        }
+        "proton" => {
+            if cfg.proton_email.trim().is_empty() || cfg.proton_password.trim().is_empty() {
+                return Ok(());
+            }
+            let is_local =
+                cfg.proton_imap_host == "127.0.0.1" || cfg.proton_imap_host == "localhost";
+            (
+                cfg.proton_imap_host,
+                cfg.proton_imap_port,
+                cfg.proton_email,
+                cfg.proton_password,
+                true,
+                is_local,
+            )
+        }
+        _ => return Ok(()),
+    };
+
+    let uid_set = uids
+        .iter()
+        .map(|u| u.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let query = if seen {
+        "+FLAGS.SILENT (\\Seen)"
+    } else {
+        "-FLAGS.SILENT (\\Seen)"
+    };
+
+    tokio::task::spawn_blocking(move || -> Result<(), String> {
+        let mut session = connect_imap_tls(
+            &host,
+            port,
+            &email,
+            &password,
+            use_starttls,
+            accept_invalid_certs,
+        )?;
+        session
+            .select("INBOX")
+            .map_err(|e| format!("Failed to SELECT INBOX: {}", e))?;
+        session
+            .uid_store(&uid_set, query)
+            .map_err(|e| format!("IMAP UID STORE failed: {}", e))?;
+        let _ = session.logout();
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("IMAP flag update task error: {}", e))?
+}
