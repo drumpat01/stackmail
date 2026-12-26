@@ -31,6 +31,7 @@ interface TopBarProps {
   syncing: boolean;
   demoMode: boolean;
   isPhone?: boolean;
+  showCli?: boolean;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -54,6 +55,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   syncing,
   demoMode,
   isPhone = false,
+  showCli = true,
 }) => {
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
   const fontMenuRef = useRef<HTMLDivElement | null>(null);
@@ -182,6 +184,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button className="btn btn-sm btn-c-blue" onClick={onSync} disabled={syncing} title="Sync with AgentMail API">
           {syncing ? "SYNCING..." : "SYNC"}
         </button>
+        {showCli && (
         <button
           className={`btn btn-sm ${cliOpen ? "btn-solid" : "btn-c-violet"}`}
           onClick={onToggleCli}
@@ -189,6 +192,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           CLI
         </button>
+        )}
         <div className="font-menu-wrap" ref={fontMenuRef}>
           <button
             type="button"

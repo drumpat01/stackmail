@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { BodyFontMode, FontStyleConfig, OpenMonoWidth, PublicConfigStatus } from "../types";
+import { isIosRuntime } from "../platform";
 
 interface SettingsModalProps {
   open: boolean;
@@ -157,6 +158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <input value={wsUrl} onChange={(e) => setWsUrl(e.target.value)} />
           </div>
 
+          {!isIosRuntime() && (
           <div className="form-row">
             <label>CLI BIN</label>
             <input
@@ -165,6 +167,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               placeholder={config?.cli_detected || "Auto-detect agentmail on PATH"}
             />
           </div>
+          )}
 
           <div
             style={{
@@ -360,13 +363,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ■ PROTON MAIL (BRIDGE — NEW MAIL ONLY)
               </span>
               <span className={`tag tag-upper ${config?.has_proton ? "tag-green" : ""}`}>
-                {config?.has_proton ? `CONNECTED · UID>${config.proton_last_uid ?? 0}` : "DISCONNECTED"}
+                {isIosRuntime()
+                  ? "DESKTOP ONLY"
+                  : config?.has_proton
+                    ? `CONNECTED · UID>${config.proton_last_uid ?? 0}`
+                    : "DISCONNECTED"}
               </span>
             </div>
             <div style={{ fontSize: 11, color: "var(--fg-dim)" }}>
-              Requires Proton Mail Bridge running locally (default 127.0.0.1 · IMAP 1143 / SMTP 1025).
-              Uses your Bridge-generated password and captures UIDNEXT so zero old mail is fetched.
+              {isIosRuntime()
+                ? "Proton Mail Bridge listens on 127.0.0.1 on a computer. Connect Proton from the desktop StackMail app."
+                : "Requires Proton Mail Bridge running locally (default 127.0.0.1 · IMAP 1143 / SMTP 1025). Uses your Bridge-generated password and captures UIDNEXT so zero old mail is fetched."}
             </div>
+            {!isIosRuntime() && (
+            <>
             <div className="form-row">
               <label>PROTON</label>
               <input
@@ -455,6 +465,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {protonBusy ? "CONNECTING..." : "CONNECT PROTON (NO OLD MAIL)"}
               </button>
             </div>
+            </>
+            )}
           </div>
 
           <div style={{ fontSize: 11, color: "var(--fg-dim)" }}>

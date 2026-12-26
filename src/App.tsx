@@ -30,6 +30,7 @@ import { MailboxWalkthroughModal } from "./components/MailboxWalkthroughModal";
 import { BottomTabBar } from "./components/BottomTabBar";
 import { MoreSheet } from "./components/MoreSheet";
 import { useViewport } from "./useViewport";
+import { isIosRuntime } from "./platform";
 
 export const App: React.FC = () => {
   const { isPhone, isTablet } = useViewport();
@@ -177,7 +178,7 @@ export const App: React.FC = () => {
           showNotice(`GMAIL SYNC ERROR: ${String(err)}`);
         }
       }
-      if (cfg.has_proton) {
+      if (cfg.has_proton && !isIosRuntime()) {
         try {
           const pRes = await bridge.syncProton();
           protonNew = pRes.fetched_count;
@@ -316,7 +317,7 @@ export const App: React.FC = () => {
   const runUpdateCheck = useCallback(
     async (manual: boolean) => {
       if (!bridge.isTauriRuntime()) return;
-      if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+      if (isIosRuntime()) return;
       try {
         const update = await checkAppUpdate();
         if (update?.available) {
@@ -379,7 +380,7 @@ export const App: React.FC = () => {
           // silent background retry
         }
       }
-      if (config.has_proton) {
+      if (config.has_proton && !isIosRuntime()) {
         try {
           const r = await bridge.syncProton();
           if (r.fetched_count > 0) anyNew = true;
@@ -411,7 +412,7 @@ export const App: React.FC = () => {
       }
       if (e.ctrlKey && e.key === "`") {
         e.preventDefault();
-        setCliOpen((v) => !v);
+        if (!isIosRuntime()) setCliOpen((v) => !v);
         return;
       }
       if (e.key === "Escape") {
@@ -877,7 +878,9 @@ export const App: React.FC = () => {
       { id: "compose", label: "Compose New Email", shortcut: "C", run: () => setComposeOpen(true) },
       {
         id: "add-mailbox",
-        label: "Add Mailbox Walkthrough (AgentMail / Gmail / Proton)",
+        label: isIosRuntime()
+          ? "Add Mailbox Walkthrough (AgentMail / Gmail)"
+          : "Add Mailbox Walkthrough (AgentMail / Gmail / Proton)",
         shortcut: "N M",
         run: () => setWalkthroughOpen(true),
       },
@@ -894,12 +897,16 @@ export const App: React.FC = () => {
         shortcut: "3",
         run: () => setActiveTab("infrastructure"),
       },
-      {
-        id: "cli",
-        label: "Toggle agentmail-cli & WebSocket Drawer",
-        shortcut: "CTRL `",
-        run: () => setCliOpen((v) => !v),
-      },
+      ...(isIosRuntime()
+        ? []
+        : [
+            {
+              id: "cli",
+              label: "Toggle agentmail-cli & WebSocket Drawer",
+              shortcut: "CTRL `",
+              run: () => setCliOpen((v) => !v),
+            },
+          ]),
       {
         id: "sync",
         label: "Sync All Inboxes, Threads & Drafts",
@@ -928,12 +935,16 @@ export const App: React.FC = () => {
           updateFontStyle({ ...fontStyle, width: next });
         },
       },
-      {
-        id: "check-updates",
-        label: "Check for StackMail Updates",
-        shortcut: "U",
-        run: () => void runUpdateCheck(true),
-      },
+      ...(isIosRuntime()
+        ? []
+        : [
+            {
+              id: "check-updates",
+              label: "Check for StackMail Updates",
+              shortcut: "U",
+              run: () => void runUpdateCheck(true),
+            },
+          ]),
       {
         id: "settings",
         label: "Configure AgentMail API Key, OpenMono & Layout",
@@ -980,14 +991,15 @@ export const App: React.FC = () => {
         syncing={syncing}
         demoMode={demoMode}
         isPhone={isPhone}
+        showCli={!isIosRuntime()}
       />
       )}
 
       {demoMode && !phoneFocusActive && (
         <div className="notice-banner">
           <span>
-            DEMO MODE ACTIVE — Showing local sample data. Run the walkthrough to connect AgentMail,
-            Gmail, or Proton Mail.
+            DEMO MODE ACTIVE — Showing local sample data. Run the walkthrough to connect AgentMail
+            {isIosRuntime() ? " or Gmail." : ", Gmail, or Proton Mail."}
           </span>
           <div style={{ display: "flex", gap: 6 }}>
             <button className="btn btn-green btn-sm" onClick={() => setWalkthroughOpen(true)}>
@@ -1272,7 +1284,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {cliOpen && (
+        {cliOpen && !isIosRuntime() && (
           <CliDrawer
             cliDetected={config?.cli_detected ?? null}
             wsStatus={wsStatus}
@@ -1318,6 +1330,7 @@ export const App: React.FC = () => {
         onOpenWalkthrough={() => setWalkthroughOpen(true)}
         onToggleCli={() => setCliOpen((v) => !v)}
         onOpenPalette={() => setPaletteOpen(true)}
+        showCli={!isIosRuntime()}
       />
 
       <CommandPalette

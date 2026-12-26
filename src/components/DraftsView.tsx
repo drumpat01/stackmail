@@ -252,6 +252,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
             <span className="phone-back-title">{activeDraft?.subject || "DRAFT"}</span>
           </div>
         )}
+        <div className="draft-workspace-scroll">
         {!activeDraft ? (
           <div className="empty-state">
             <div>NO DRAFT SELECTED</div>
@@ -372,7 +373,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
                   $ agentmail inboxes:drafts send --inbox-id {activeDraft.inbox_id} --draft-id{" "}
                   {activeDraft.draft_id}
                 </span>
-                <div style={{ display: "flex", gap: 8 }}>
+                <div className="draft-action-row" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button
                     className="btn btn-c-red"
                     disabled={busy}
@@ -403,6 +404,7 @@ export const DraftsView: React.FC<DraftsViewProps> = ({
             </div>
           </>
         )}
+        </div>
       </main>
       )}
     </div>

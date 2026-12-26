@@ -21,6 +21,7 @@ interface MoreSheetProps {
   onOpenWalkthrough: () => void;
   onToggleCli: () => void;
   onOpenPalette: () => void;
+  showCli?: boolean;
 }
 
 export const MoreSheet: React.FC<MoreSheetProps> = ({
@@ -35,6 +36,7 @@ export const MoreSheet: React.FC<MoreSheetProps> = ({
   onOpenWalkthrough,
   onToggleCli,
   onOpenPalette,
+  showCli = true,
 }) => {
   if (!open) return null;
 
@@ -103,6 +105,7 @@ export const MoreSheet: React.FC<MoreSheetProps> = ({
             <span>ADD MAILBOX</span>
             <span className="accent-blue">WALKTHROUGH</span>
           </button>
+          {showCli && (
           <button
             type="button"
             className="more-row"
@@ -114,6 +117,7 @@ export const MoreSheet: React.FC<MoreSheetProps> = ({
             <span>CLI & EVENTS</span>
             <span className="accent-violet">{cliOpen ? "OPEN" : "DRAWER"}</span>
           </button>
+          )}
           <button
             type="button"
             className="more-row"
