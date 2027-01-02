@@ -36,6 +36,7 @@ interface InboxViewProps {
   onAddLabel: (thread: ThreadRecord, label: string) => Promise<void>;
   onRemoveLabel: (thread: ThreadRecord, label: string) => Promise<void>;
   onMarkUnread: (thread: ThreadRecord) => Promise<void>;
+  onMarkThreadsRead: (threads: ThreadRecord[]) => Promise<void>;
   onDeleteThread: (thread: ThreadRecord) => Promise<void>;
   onOpenNewInbox: () => void;
   onGoToDrafts: () => void;
@@ -96,6 +97,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
   onAddLabel,
   onRemoveLabel,
   onMarkUnread,
+  onMarkThreadsRead,
   onDeleteThread,
   onOpenNewInbox,
   onGoToDrafts,
@@ -124,6 +126,9 @@ export const InboxView: React.FC<InboxViewProps> = ({
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [resizingCol, setResizingCol] = useState<"sidebar" | "threads" | null>(null);
+  const [multiSelectedIds, setMultiSelectedIds] = useState<Set<string>>(() => new Set());
+  const [selectionAnchorId, setSelectionAnchorId] = useState<string | null>(null);
+  const [markingBulkRead, setMarkingBulkRead] = useState(false);
   const inboxRowRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const startColResize = (
@@ -240,6 +245,87 @@ export const InboxView: React.FC<InboxViewProps> = ({
   }, [threads, visibleInboxes, selectedPod, selectedInbox, selectedView, selectedLabel]);
 
   const displayThread = activeThreadDetail ?? filteredThreads.find((t) => t.thread_id === selectedThreadId) ?? null;
+
+  useEffect(() => {
+    setMultiSelectedIds(new Set());
+    setSelectionAnchorId(null);
+  }, [selectedPod, selectedInbox, selectedView, selectedLabel]);
+
+  useEffect(() => {
+    if (multiSelectedIds.size === 0) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        setMultiSelectedIds(new Set());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [multiSelectedIds.size]);
+
+  const handleThreadRowClick = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    t: ThreadRecord,
+    idx: number
+  ) => {
+    if (e.shiftKey) {
+      e.preventDefault();
+      const anchorId = selectionAnchorId ?? selectedThreadId;
+      const anchorIdx = anchorId
+        ? filteredThreads.findIndex((item) => item.thread_id === anchorId)
+        : -1;
+      const start = anchorIdx >= 0 ? Math.min(anchorIdx, idx) : idx;
+      const end = anchorIdx >= 0 ? Math.max(anchorIdx, idx) : idx;
+      const next = new Set<string>();
+      for (let i = start; i <= end; i++) {
+        next.add(filteredThreads[i].thread_id);
+      }
+      setMultiSelectedIds(next);
+      if (!selectionAnchorId && anchorId) {
+        setSelectionAnchorId(anchorId);
+      } else if (!selectionAnchorId) {
+        setSelectionAnchorId(t.thread_id);
+      }
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      setMultiSelectedIds((prev) => {
+        const next = new Set(prev);
+        if (next.size === 0 && selectedThreadId && selectedThreadId !== t.thread_id) {
+          next.add(selectedThreadId);
+        }
+        if (next.has(t.thread_id)) {
+          next.delete(t.thread_id);
+        } else {
+          next.add(t.thread_id);
+        }
+        return next;
+      });
+      setSelectionAnchorId(t.thread_id);
+      return;
+    }
+
+    if (multiSelectedIds.size > 0) {
+      setMultiSelectedIds(new Set());
+    }
+    setSelectionAnchorId(t.thread_id);
+    onSelectThread(t);
+    if (isPhone) onOpenReader?.();
+  };
+
+  const handleBulkMarkRead = async () => {
+    if (multiSelectedIds.size === 0 || markingBulkRead) return;
+    const selectedThreads = filteredThreads.filter((t) => multiSelectedIds.has(t.thread_id));
+    if (selectedThreads.length === 0) return;
+    setMarkingBulkRead(true);
+    try {
+      await onMarkThreadsRead(selectedThreads);
+      setMultiSelectedIds(new Set());
+    } finally {
+      setMarkingBulkRead(false);
+    }
+  };
 
   useEffect(() => {
     if (displayThread) {
@@ -601,14 +687,39 @@ export const InboxView: React.FC<InboxViewProps> = ({
             ))}
           </div>
         </div>
+        {multiSelectedIds.size > 0 && (
+          <div className="bulk-action-bar">
+            <span className="bulk-action-count">
+              {multiSelectedIds.size} SELECTED
+            </span>
+            <div className="bulk-action-buttons">
+              <button
+                type="button"
+                className="btn btn-sm btn-solid"
+                disabled={markingBulkRead}
+                onClick={() => void handleBulkMarkRead()}
+              >
+                {markingBulkRead ? "MARKING..." : "MARK READ"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setMultiSelectedIds(new Set())}
+              >
+                CLEAR
+              </button>
+            </div>
+          </div>
+        )}
         {filteredThreads.length === 0 ? (
           <div className="empty-state">
             <div>NO THREADS MATCH FILTER</div>
             <div style={{ fontSize: 11 }}>Adjust pod, inbox, label, or search query.</div>
           </div>
         ) : (
-          filteredThreads.map((t) => {
+          filteredThreads.map((t, idx) => {
             const isSelected = t.thread_id === selectedThreadId;
+            const isMultiSelected = multiSelectedIds.has(t.thread_id);
             const sender = t.senders?.[0] || t.inbox_id;
             const visibleTags = (t.labels ?? []).filter(
               (l) => !["inbox", "unread", "received"].includes(l.toLowerCase())
@@ -621,11 +732,8 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 key={t.thread_id}
                 className={`thread-row row-${rowColor} ${isUnread ? "unread" : ""} ${
                   isSelected ? "selected" : ""
-                }`}
-                onClick={() => {
-                  onSelectThread(t);
-                  if (isPhone) onOpenReader?.();
-                }}
+                } ${isMultiSelected ? "multi-selected" : ""}`}
+                onClick={(e) => handleThreadRowClick(e, t, idx)}
               >
                 <div className="thread-row-top">
                   <span className="thread-sender">

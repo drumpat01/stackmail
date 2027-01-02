@@ -664,6 +664,42 @@ export const App: React.FC = () => {
     showNotice("MARKED AS UNREAD");
   };
 
+  const handleMarkThreadsRead = async (threadsToMark: ThreadRecord[]) => {
+    if (threadsToMark.length === 0) return;
+    const idSet = new Set(threadsToMark.map((t) => t.thread_id));
+    const unreadThreads = threadsToMark.filter((t) =>
+      (t.labels ?? []).some((l) => l.toLowerCase() === "unread")
+    );
+
+    setSnapshot((prev) => ({
+      ...prev,
+      threads: prev.threads.map((t) =>
+        idSet.has(t.thread_id)
+          ? { ...t, labels: stripUnreadLabel(t.labels) }
+          : t
+      ),
+    }));
+    setActiveThreadDetail((prev) =>
+      prev && idSet.has(prev.thread_id)
+        ? { ...prev, labels: stripUnreadLabel(prev.labels) }
+        : prev
+    );
+
+    if (!demoMode && unreadThreads.length > 0) {
+      const results = await Promise.allSettled(
+        unreadThreads.map((t) => bridge.setThreadReadState(t.inbox_id, t.thread_id, true))
+      );
+      const failed = results.filter((r) => r.status === "rejected").length;
+      if (failed > 0) {
+        showNotice(`MARKED READ (${failed} FAILED)`);
+        return;
+      }
+    }
+
+    const count = unreadThreads.length > 0 ? unreadThreads.length : threadsToMark.length;
+    showNotice(`MARKED ${count} AS READ`);
+  };
+
   const handleToggleTheme = async () => {
     const next: ThemeMode = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -1071,6 +1107,7 @@ export const App: React.FC = () => {
             onAddLabel={handleAddLabel}
             onRemoveLabel={handleRemoveLabel}
             onMarkUnread={handleMarkUnread}
+            onMarkThreadsRead={handleMarkThreadsRead}
             onDeleteThread={handleDeleteThread}
             onOpenNewInbox={() => setWalkthroughOpen(true)}
             onGoToDrafts={() => setActiveTab("drafts")}

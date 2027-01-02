@@ -1010,6 +1010,40 @@ select:focus {
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
+.thread-row.multi-selected {
+  background: color-mix(in srgb, var(--c-blue) 18%, var(--bg-selected));
+  color: var(--fg);
+  border-left-width: 4px;
+  box-shadow: inset 0 0 0 1px var(--c-blue);
+  user-select: none;
+}
+
+.bulk-action-bar {
+  position: sticky;
+  top: 41px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-elevated, var(--bg-selected));
+  border-bottom: 1px solid var(--c-blue);
+  font-size: 11px;
+}
+
+.bulk-action-count {
+  font-weight: 700;
+  color: var(--c-blue);
+  letter-spacing: 0.04em;
+}
+
+.bulk-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .thread-row-top {
   display: flex;
   align-items: baseline;
